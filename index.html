@@ -1,0 +1,3025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timpla Ni Pogi - Kapeng May Bitaw</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- SUPABASE JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Face-API.js CDN -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+  <!-- TESSERACT.JS FOR OCR ID VALIDATION -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+  <style>
+    :root {
+      --primary-color: #d4a373;
+      --primary-light: #faedcd;
+      --accent-brown: #3e2723;
+      --dark-bg: #1e1512;
+      --card-bg: rgba(38, 26, 22, 0.95);
+      --glass-border: rgba(212, 163, 115, 0.4);
+      --text-main: #ffffff;
+      --text-sub: #e5e7eb;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(rgba(30, 21, 18, 0.9), rgba(30, 21, 18, 0.95)), url('image/bg.jpg');
+      background-size: cover;
+      background-position: center;
+      color: var(--text-main);
+      min-height: 100vh;
+      background-attachment: fixed;
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+    }
+
+    .navbar {
+      background: rgba(30, 21, 18, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--glass-border);
+    }
+
+    .btn-pogi {
+      background: linear-gradient(135deg, #d4a373, #c68b59);
+      color: #000000;
+      border: none;
+      font-weight: 700;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-pogi:hover {
+      background: linear-gradient(135deg, #faedcd, #d4a373);
+      color: #000000;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(212, 163, 115, 0.5);
+    }
+
+    .btn-pogi-outline {
+      border: 2px solid var(--primary-color);
+      color: var(--primary-light);
+      background: transparent;
+      font-weight: 600;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-pogi-outline:hover {
+      background: var(--primary-color);
+      color: #000000;
+    }
+
+    .form-label {
+      color: #faedcd !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.8px;
+    }
+
+    .form-control, .form-select {
+      background-color: #271c16 !important;
+      border: 1px solid var(--glass-border) !important;
+      color: #ffffff !important;
+      font-weight: 500;
+    }
+
+    .form-control::placeholder {
+      color: #9ca3af !important;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary-color) !important;
+      box-shadow: 0 0 0 0.25rem rgba(212, 163, 115, 0.4) !important;
+    }
+
+    .input-group-text {
+      background-color: #271c16 !important;
+      color: #d4a373 !important;
+      border: 1px solid var(--glass-border) !important;
+      font-weight: 700;
+    }
+
+    .category-title {
+      border-left: 4px solid var(--primary-color);
+      padding-left: 10px;
+      color: var(--primary-light);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .menu-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      height: 100%;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(212, 163, 115, 0.3);
+    }
+
+    .stamp-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px dashed var(--primary-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #faedcd;
+      background-color: rgba(39, 28, 22, 0.9);
+      transition: all 0.3s ease;
+      font-size: 1.1rem;
+    }
+
+    .stamp-box.active {
+      background-color: var(--primary-color);
+      color: #000000;
+      border-style: solid;
+      box-shadow: 0 0 12px rgba(212, 163, 115, 0.8);
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .nav-link {
+      color: #ffffff !important;
+      font-weight: 600;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--primary-light) !important;
+    }
+
+    .bestseller-carousel-container {
+      perspective: 1000px;
+      padding: 10px 0;
+    }
+
+    .carousel-3d-card {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.8);
+    }
+
+    .carousel-3d-img {
+      height: 220px;
+      object-fit: cover;
+      width: 100%;
+    }
+
+    .chat-box {
+      height: 350px;
+      overflow-y: auto;
+      background: #0f0b08;
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid var(--glass-border);
+    }
+
+    .chat-bubble-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chat-bubble-wrapper.customer {
+      justify-content: flex-end;
+    }
+
+    .chat-bubble-wrapper.barista {
+      justify-content: flex-start;
+    }
+
+    .chat-bubble {
+      max-width: 75%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      position: relative;
+    }
+
+    .chat-bubble-wrapper.customer .chat-bubble {
+      background: var(--primary-color);
+      color: #000000;
+      font-weight: 600;
+      border-bottom-right-radius: 2px;
+    }
+
+    .chat-bubble-wrapper.barista .chat-bubble {
+      background: #271c16;
+      color: #ffffff;
+      border: 1px solid var(--glass-border);
+      border-bottom-left-radius: 2px;
+    }
+
+    .chat-user-item {
+      cursor: pointer;
+      border-bottom: 1px solid rgba(212, 163, 115, 0.2);
+      transition: background 0.2s;
+    }
+
+    .chat-user-item:hover, .chat-user-item.active {
+      background: rgba(212, 163, 115, 0.25);
+    }
+
+    .receipt-paper {
+      background: #ffffff;
+      color: #000000;
+      font-family: 'Courier New', Courier, monospace;
+      padding: 20px;
+      border-radius: 4px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+
+    .birthday-banner {
+      background: linear-gradient(135deg, #8b4513, #3e2723);
+      border: 1px solid var(--primary-color);
+      border-radius: 12px;
+      padding: 18px;
+      color: #ffffff;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .text-light-sub {
+      color: #e5e7eb !important;
+    }
+
+    /* Face Scanner Container sa Login */
+    .face-scanner-container {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--primary-color);
+    }
+
+    .face-scanner-container video, .face-scanner-container canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .scan-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: #00ffcc;
+      box-shadow: 0 0 15px #00ffcc;
+      animation: scanAnim 2.5s infinite linear;
+      z-index: 10;
+    }
+
+    /* Left Sidebar + Right Admin Workspace */
+    .admin-shell {
+      display: flex;
+      min-height: 82vh;
+      gap: 18px;
+      position: relative;
+    }
+
+    .admin-left-sidebar {
+      width: 245px;
+      min-width: 245px;
+      background: rgba(24, 16, 13, 0.96);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 18px 14px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+      transition: transform 0.28s ease;
+    }
+
+    .admin-brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+    }
+
+    .admin-left-sidebar .nav-pills .nav-link {
+      color: #f3f4f6 !important;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    .admin-left-sidebar .nav-pills .nav-link:hover {
+      background: rgba(212, 163, 115, 0.16);
+      color: var(--primary-light) !important;
+    }
+
+    .admin-left-sidebar .nav-pills .nav-link.active {
+      background: #0d6efd !important;
+      color: #ffffff !important;
+      font-weight: 700;
+    }
+
+    .admin-main-panel {
+      flex: 1;
+      min-width: 0;
+    }
+
+    @media (max-width: 991.98px) {
+      .admin-shell {
+        display: block;
+      }
+
+      .admin-left-sidebar {
+        position: fixed;
+        top: 70px;
+        left: 0;
+        bottom: 12px;
+        z-index: 1050;
+        transform: translateX(-110%);
+        overflow-y: auto;
+      }
+
+      .admin-left-sidebar.open {
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes scanAnim {
+      0% { top: 0%; }
+      50% { top: 100%; }
+      100% { top: 0%; }
+    }
+    
+  </style>
+</head>
+<body>
+
+  <!-- PUBLIC NAVIGATION BAR -->
+  <nav class="navbar navbar-expand-lg sticky-top navbar-dark" id="mainNavbar">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#" onclick="switchView('landing-view')">
+        <img src="image/logo.png" alt="Timpla Ni Pogi Logo" class="rounded-circle" style="width: 42px; height: 42px; object-fit: cover; border: 2px solid var(--primary-color);">
+        <div>
+          <span class="fw-bold fs-5 text-warning d-block leading-none">Timpla Ni Pogi</span>
+          <small class="text-uppercase text-light fst-italic" style="font-size: 0.65rem; letter-spacing: 1px;">Kapeng May Bitaw</small>
+        </div>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-center gap-3 mt-3 mt-lg-0" id="landingNavMenu">
+          <li class="nav-item"><a class="nav-link active" href="#landing-view" onclick="switchView('landing-view')"><i class="fa-solid fa-house me-1"></i> Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#landingMenu"><i class="fa-solid fa-mug-saucer me-1"></i> Menu</a></li>
+          <li class="nav-item"><a class="nav-link" href="#landingBlog"><i class="fa-solid fa-newspaper me-1"></i> Blog & Promos</a></li>
+          <li class="nav-item"><a class="nav-link" href="#landingAbout"><i class="fa-solid fa-store me-1"></i> About Us</a></li>
+          <li class="nav-item"><a class="nav-link" href="#landingContact"><i class="fa-solid fa-address-book me-1"></i> Contact</a></li>
+          <li class="nav-item">
+            <button class="btn btn-pogi btn-sm px-4" onclick="openAuth('login')"><i class="fa-solid fa-right-to-bracket me-1"></i> Sign In</button>
+          </li>
+        </ul>
+
+        <ul class="navbar-nav ms-auto align-items-center gap-3 mt-3 mt-lg-0" id="customerNavMenu" style="display: none;">
+          <li class="nav-item"><a class="nav-link active" href="#" onclick="switchView('customer-view')"><i class="fa-solid fa-store me-1"></i> Store Menu</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="switchView('allergen-view')"><i class="fa-solid fa-triangle-exclamation me-1"></i> Allergen Guide</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="switchView('points-view')"><i class="fa-solid fa-award me-1"></i> Points & Stamps</a></li>
+          <li class="nav-item">
+            <button class="btn btn-pogi-outline btn-sm px-3" data-bs-toggle="modal" data-bs-target="#chatModal">
+              <i class="fa-solid fa-comments me-1"></i> Chat Barista
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="btn btn-outline-danger btn-sm px-3" onclick="logout()">
+              <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTAINER -->
+  <div class="container my-4">
+
+    <!-- LANDING VIEW WITH DYNAMIC SECTIONS -->
+    <div id="landing-view" class="view-section active">
+      <div class="glass-card p-5 text-center my-4">
+        <div class="row align-items-center">
+          <div class="col-lg-7 text-lg-start">
+            <span class="badge bg-warning text-dark fw-bold mb-2 text-uppercase"><i class="fa-solid fa-mug-hot me-1"></i> Premium Local Artisan Coffee</span>
+            <h1 class="fw-bold display-4 text-warning mb-3">Kapeng May Bitaw. <br><span class="text-white">Matapang na Lasang Pilipino.</span></h1>
+            <p class="text-light-sub fs-5 mb-4">Mula sa piniling coffee beans at mayaman sa lasa, handog ng Timpla Ni Pogi ang de-kalidad na kape na swak sa panlasa ng bayan.</p>
+            <div class="d-flex gap-3 justify-content-lg-start justify-content-center flex-wrap">
+              <button class="btn btn-pogi py-3 px-4 fs-6" onclick="openAuth('login')"><i class="fa-solid fa-mug-saucer me-2"></i> Order Online Now</button>
+              <button class="btn btn-pogi-outline py-3 px-4 fs-6" onclick="openAuth('register')"><i class="fa-solid fa-user-plus me-2"></i> Join Loyalty Rewards</button>
+            </div>
+          </div>
+          <div class="col-lg-5 mt-4 mt-lg-0 text-center">
+            <img src="image/logo.png" alt="Timpla Ni Pogi" class="img-fluid rounded-circle border border-warning shadow-lg" style="max-width: 280px; width: 100%;">
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. FULL MENU SECTION ON LANDING -->
+      <section id="landingMenu" class="py-5 px-4 my-4 glass-card">
+        <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+          <div>
+            <h3 class="fw-bold text-warning mb-1"><i class="fa-solid fa-mug-saucer me-2"></i>Our Signature Menu</h3>
+            <p class="text-light-sub small mb-0">Live menu items directly managed by our Admin CMS</p>
+          </div>
+          <button class="btn btn-pogi-outline btn-sm" onclick="openAuth('login')">Order Now <i class="fa-solid fa-arrow-right ms-1"></i></button>
+        </div>
+        <div class="row g-4" id="landingMenuContainer"></div>
+      </section>
+
+      <!-- 2. BLOG & PROMOS SECTION -->
+      <section id="landingBlog" class="py-5 px-4 my-4 glass-card">
+        <h3 class="fw-bold text-warning mb-1"><i class="fa-solid fa-newspaper me-2"></i>Latest Blog & Promos</h3>
+        <p class="text-light-sub small mb-4">Abangan ang aming mga bagong timpla, events, at special discounts!</p>
+        <div class="row g-4" id="landingBlogContainer"></div>
+      </section>
+
+      <!-- 3. ABOUT US SECTION -->
+      <section id="landingAbout" class="py-5 px-4 my-4 glass-card">
+        <div class="row align-items-center g-4">
+          <div class="col-md-7">
+            <h3 class="fw-bold text-warning mb-3"><i class="fa-solid fa-store me-2"></i>About Timpla Ni Pogi</h3>
+            <p class="text-light-sub lh-lg" id="aboutUsTextDisplay">Loading about details...</p>
+          </div>
+          <div class="col-md-5 text-center">
+            <div class="bg-dark p-4 rounded border border-warning">
+              <i class="fa-solid fa-shield-halved text-warning fs-1 mb-3"></i>
+              <h5 class="text-warning fw-bold mb-2">Smart & Biometric Verified</h5>
+              <p class="small text-light-sub mb-0">May kasamang Loyalty Stamps, Facial Recognition Login, at Real-time IoT Order Alert System.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CONTACT INFORMATION SECTION -->
+      <section id="landingContact" class="py-5 px-4 my-4 glass-card text-center">
+        <h3 class="fw-bold text-warning mb-2"><i class="fa-solid fa-address-book me-2"></i>Contact Information</h3>
+        <p class="text-light-sub small mb-4">May mga katanungan ka ba o gusto mag-inquire? Narito ang aming mga detalye:</p>
+        <div class="row justify-content-center g-4">
+          <div class="col-md-5">
+            <div class="bg-dark p-4 rounded border border-secondary">
+              <i class="fa-solid fa-phone text-warning fs-3 mb-2"></i>
+              <h6 class="fw-bold">Phone Number</h6>
+              <p class="small text-light-sub mb-0" id="contactPhoneDisplay">Loading...</p>
+            </div>
+          </div>
+          <div class="col-md-5">
+            <div class="bg-dark p-4 rounded border border-secondary">
+              <i class="fa-solid fa-location-dot text-warning fs-3 mb-2"></i>
+              <h6 class="fw-bold">Store Location</h6>
+              <p class="small text-light-sub mb-0" id="contactAddressDisplay">Loading...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- AUTH VIEW -->
+    <div id="auth-view" class="view-section">
+      <div class="row justify-content-center my-4">
+        <div class="col-md-5 col-sm-10">
+          <div class="glass-card p-4 text-center">
+            <div class="mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 85px; height: 85px;">
+              <img src="image/logo.png" alt="Timpla Ni Pogi Logo" class="img-fluid rounded-circle shadow-lg" style="width: 85px; height: 85px; object-fit: cover; border: 3px solid var(--primary-color);">
+            </div>
+            <h2 class="fw-bold text-warning mb-0">Timpla Ni Pogi</h2>
+            <p class="text-light-sub small mb-4 fst-italic">KAPENG MAY BITAW</p>
+
+            <div class="btn-group w-100 mb-4" role="group">
+              <button type="button" class="btn btn-pogi" id="tabLoginBtn" onclick="toggleAuthTab('login')">Sign In</button>
+              <button type="button" class="btn btn-pogi-outline" id="tabRegisterBtn" onclick="toggleAuthTab('register')">Register Account</button>
+            </div>
+
+            <!-- LOGIN FORM CONTAINER -->
+            <div id="loginFormContainer">
+              <div class="d-flex justify-content-center gap-2 mb-3">
+                <button type="button" class="btn btn-sm btn-warning fw-bold" id="loginModePassBtn" onclick="switchLoginMode('password')">Password Login</button>
+                <button type="button" class="btn btn-sm btn-outline-warning" id="loginModeFaceBtn" onclick="switchLoginMode('face')">Face Biometrics Login</button>
+              </div>
+
+              <form id="loginForm" onsubmit="handleUnifiedLogin(event)">
+                <div class="mb-3 text-start">
+                  <label class="form-label small text-uppercase">Username</label>
+                  <input type="text" id="loginUsername" class="form-control" placeholder="Enter your username" required>
+                </div>
+                <div class="mb-4 text-start">
+                  <label class="form-label small text-uppercase">Password</label>
+                  <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-pogi w-100 py-2">Sign In to Dashboard</button>
+              </form>
+
+              <div id="faceLoginForm" style="display: none;">
+                <div class="mb-3 text-start">
+                  <label class="form-label small text-uppercase">Username</label>
+                  <input type="text" id="faceLoginUsername" class="form-control mb-2" placeholder="Enter your registered username" required>
+                </div>
+                <div class="mb-3 text-center">
+                  <label class="form-label small text-uppercase d-block text-start">3D Face Verification Scan</label>
+                  <div class="face-scanner-container">
+                    <video id="loginVideo" autoplay playsinline muted></video>
+                    <canvas id="loginCanvas"></canvas>
+                    <div class="scan-line"></div>
+                  </div>
+                  <button type="button" class="btn btn-outline-warning btn-sm mt-2 w-100" onclick="startLoginCamera()"><i class="fa-solid fa-camera me-1"></i> Open Camera for Scan</button>
+                </div>
+                <button type="button" class="btn btn-pogi w-100 py-2" onclick="handleFaceLogin()">Login via Face Biometrics</button>
+              </div>
+            </div>
+
+            <!-- REGISTRATION FORM -->
+            <form id="registerForm" style="display: none;" onsubmit="handleRegistration(event)">
+              <div class="mb-3 text-start">
+                <label class="form-label small text-uppercase">Desired Username</label>
+                <input type="text" id="regUsername" class="form-control" placeholder="e.g. pogicustomer" required>
+              </div>
+              <div class="mb-3 text-start">
+                <label class="form-label small text-uppercase">Mobile Number (One Account Per Number)</label>
+                <div class="input-group">
+                  <span class="input-group-text">+63</span>
+                  <input type="tel" id="regMobile" class="form-control" placeholder="9171234567" required maxlength="10">
+                </div>
+              </div>
+              <div class="mb-3 text-start">
+                <label class="form-label small text-uppercase">Password</label>
+                <input type="password" id="regPassword" class="form-control" placeholder="••••••••" required>
+              </div>
+
+              <!-- OCR ID UPLOAD (Tugma na sa validateIDWithOCR function) -->
+              <div class="mb-3 text-start">
+                <label class="form-label small text-uppercase">Select Valid ID Type</label>
+                <select id="regIdType" class="form-select mb-2" required onchange="resetIdVerificationState()">
+                  <option value="PhilHealth">PhilHealth ID</option>
+                  <option value="Student">Student ID / School Card</option>
+                  <option value="Driver">Driver's License</option>
+                  <option value="UMID">National ID / UMID</option>
+                </select>
+                <label class="form-label small text-uppercase">Upload ID Image</label>
+                <input type="file" id="regIdFile" class="form-control form-control-sm" accept="image/*" required onchange="validateIDWithOCR(event)">
+                <div id="ocrStatus" class="small mt-1 text-warning"></div>
+              </div>
+
+              <!-- REGISTER FACE BUTTON -->
+              <div class="mb-4 text-center">
+                <button type="button" class="btn btn-outline-warning w-100 py-2 fw-bold" onclick="openRegisterFaceModal()">
+                  <i class="fa-solid fa-camera me-2"></i> Register Face
+                </button>
+                <div id="faceStatusText" class="text-success small mt-2 fw-bold" style="display:none;">
+                  <i class="fa-solid fa-check-circle me-1"></i> Face Matched & Verified with ID!
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-pogi w-100 py-2">Register & Request OTP</button>
+            
+            </form>
+
+            <!-- OTP VERIFICATION -->
+            <div id="otpSection" style="display: none;" class="mt-3">
+              <div class="bg-warning text-dark p-3 rounded mb-3 text-start d-flex align-items-center gap-3">
+                <i class="fa-solid fa-comment-sms fs-3"></i>
+                <div>
+                  <div class="fw-bold small text-uppercase">One-Time Security Code</div>
+                  <div class="small">Verification Code: <strong class="text-dark fs-6">789210</strong></div>
+                </div>
+              </div>
+              <div class="mb-3 text-start">
+                <label class="form-label small text-uppercase">Enter OTP Code</label>
+                <input type="text" id="otpInput" class="form-control text-center fs-4" maxlength="6" placeholder="789210">
+              </div>
+              <button class="btn btn-pogi w-100 py-2" onclick="verifyOTP()">Verify Mobile & Complete Account</button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOMER STORE MENU VIEW -->
+    <div id="customer-view" class="view-section">
+      <div class="birthday-banner mb-4">
+        <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap">
+          <i class="fa-solid fa-cake-candles fs-1 text-warning"></i>
+          <div>
+            <h4 class="fw-bold mb-1"> BIRTHDAY SPECIAL DISCOUNT PROMO! </h4>
+            <p class="mb-0 text-white">Kaarawan mo ba? May special Percentage Discount ka sa amin! <br><strong>Paki-pakita lang ang ID o valid proof of Birthday kay Barista via Chat para ma-apply ang discount code!</strong></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-5">
+        <h3 class="fw-bold text-warning mb-3"><i class="fa-solid fa-fire me-2"></i>BEST SELLERS & FEATURED DRINKS</h3>
+        <div id="bestsellerCarousel" class="carousel slide bestseller-carousel-container" data-bs-ride="carousel">
+          <div class="carousel-inner" id="bestsellerSlides"></div>
+          <button class="carousel-control-prev" type="button" data-bs-target="#bestsellerCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon bg-dark rounded-circle p-3"></span>
+          </button>
+          <button class="carousel-control-next" type="button" data-bs-target="#bestsellerCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon bg-dark rounded-circle p-3"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h2 class="fw-bold text-warning mb-0"><i class="fa-solid fa-mug-hot me-2"></i>FULL STORE MENU</h2>
+          <p class="text-light-sub small mb-0">Select your favorite handcrafted drinks & snacks</p>
+        </div>
+        <button class="btn btn-pogi px-3" data-bs-toggle="modal" data-bs-target="#cartModal">
+          <i class="fa-solid fa-cart-shopping me-1"></i> Cart <span class="badge bg-dark text-warning rounded-circle" id="cartCount">0</span>
+        </button>
+      </div>
+
+      <div id="productsContainer"></div>
+    </div>
+
+    <!-- ALLERGEN GUIDE -->
+    <div id="allergen-view" class="view-section">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h2 class="fw-bold text-warning mb-0"><i class="fa-solid fa-shield-virus me-2"></i>ALLERGEN & INGREDIENT GUIDE</h2>
+          <p class="text-light-sub small mb-0">Check safety details & exact ingredients for every drink & snack</p>
+        </div>
+        <button class="btn btn-pogi-outline btn-sm" onclick="switchView('customer-view')"><i class="fa-solid fa-arrow-left me-1"></i> Back to Store</button>
+      </div>
+
+      <div class="glass-card p-4">
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle">
+            <thead>
+              <tr class="text-warning">
+                <th>Product Name</th>
+                <th>Category</th>
+                <th>Full Ingredients List</th>
+                <th>Allergen Warnings</th>
+              </tr>
+            </thead>
+            <tbody id="customerAllergenTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- POINTS & STAMPS -->
+    <div id="points-view" class="view-section">
+      <div class="row justify-content-center">
+        <div class="col-md-10">
+          <div class="glass-card p-4 text-center">
+            <h3 class="fw-bold text-warning mb-2"><i class="fa-solid fa-award me-2"></i>My Loyalty Rewards Card</h3>
+            <p class="text-light-sub fs-6 mb-4">Earn 1 stamp per completed order! Collect <strong class="text-warning">20 Stamps</strong> for a Free Drink.</p>
+
+            <div class="d-flex justify-content-center flex-wrap gap-2 my-4" id="stampsGrid"></div>
+
+            <div class="bg-dark p-3 rounded border border-warning d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div class="text-start">
+                <span class="text-light-sub small d-block">Current Loyalty Progress</span>
+                <strong class="fs-4 text-warning" id="userStampsCount">0 / 20 Completed Orders</strong>
+              </div>
+              <button class="btn btn-pogi btn-sm px-4 py-2" id="redeemBtn" disabled onclick="redeemReward()">
+                <i class="fa-solid fa-gift me-1"></i> Redeem Free Drink (20 Stamps Required)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="admin-view" class="view-section">
+      <div class="admin-shell">
+        <!-- LEFT SIDEBAR -->
+        <aside class="admin-left-sidebar" id="adminSidebar">
+          <div class="admin-brand-box justify-content-between">
+                  <button type="button" class="btn-close btn-close-white d-lg-none" onclick="toggleAdminSidebar()"></button>
+          </div>
+
+          <ul class="nav nav-pills flex-column gap-2" id="adminTabs">
+            <li class="nav-item">
+              <button type="button" class="nav-link active w-100" data-bs-toggle="pill" data-bs-target="#adminMessengerTab" onclick="closeAdminSidebarOnMobile()">
+                <i class="fa-brands fa-facebook-messenger me-2 text-info"></i> Live Messenger
+              </button>
+            </li>
+            <li class="nav-item">
+              <button type="button" class="nav-link w-100" data-bs-toggle="pill" data-bs-target="#userRecordsTab" onclick="closeAdminSidebarOnMobile()">
+                <i class="fa-solid fa-book-bookmark me-2 text-warning"></i> Account Records (CRUD)
+              </button>
+            </li>
+            <li class="nav-item">
+              <button type="button" class="nav-link w-100" data-bs-toggle="pill" data-bs-target="#menuCrudTab" onclick="closeAdminSidebarOnMobile()">
+                <i class="fa-solid fa-mug-saucer me-2"></i> Products CRUD (<span id="productCountDisplay">0</span>)
+              </button>
+            </li>
+            <li class="nav-item">
+              <button type="button" class="nav-link w-100" data-bs-toggle="pill" data-bs-target="#allergenCrudTab" onclick="closeAdminSidebarOnMobile()">
+                <i class="fa-solid fa-shield-virus me-2"></i> Allergen Guide CRUD
+              </button>
+            </li>
+            <li class="nav-item">
+              <button type="button" class="nav-link w-100" data-bs-toggle="pill" data-bs-target="#ordersTab" onclick="closeAdminSidebarOnMobile()">
+                <i class="fa-solid fa-truck-fast me-2"></i> Orders & Delivery Tracker
+              </button>
+            </li>
+            <li class="nav-item">
+              <button type="button" class="nav-link w-100" data-bs-toggle="pill" data-bs-target="#siteContentTab" onclick="closeAdminSidebarOnMobile()">
+                <i class="fa-solid fa-globe me-2 text-warning"></i> Site CMS (Landing Page)
+              </button>
+            </li>
+            <li class="nav-item">
+              <button type="button" class="nav-link w-100" data-bs-toggle="pill" data-bs-target="#userLogsTab" onclick="closeAdminSidebarOnMobile()">
+                <i class="fa-solid fa-list-check me-2 text-success"></i> Action Logs
+              </button>
+            </li>
+          </ul>
+        </aside>
+
+        <!-- RIGHT CONTENT AREA -->
+        <div class="admin-main-panel">
+          <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-3">
+              <button type="button" class="btn btn-pogi btn-sm d-lg-none" onclick="toggleAdminSidebar()">
+                <i class="fa-solid fa-bars"></i>
+              </button>
+              <div>
+                <h3 class="fw-bold text-warning mb-0"><i class="fa-solid fa-user-shield me-2"></i>Admin Master Dashboard</h3>
+                <p class="text-light-sub small mb-0">Role-Based Access Control & Live System Monitoring</p>
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline-danger btn-sm px-3" onclick="logout()">
+              <i class="fa-solid fa-right-from-bracket me-1"></i> Admin Logout
+            </button>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-3 col-6">
+              <div class="glass-card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <small class="text-light-sub text-uppercase fw-bold" style="font-size: 0.7rem;">Total Sales (Completed)</small>
+                    <h3 class="fw-bold text-warning mb-0" id="totalSalesDisplay">0</h3>
+                  </div>
+                  <button type="button" class="btn btn-outline-danger btn-sm px-2 py-1" onclick="restartSales()" title="Restart Sales to Zero">
+                    <i class="fa-solid fa-rotate-right"></i> Restart
+                  </button>
+                </div>
+                <small class="text-success"><i class="fa-solid fa-circle-dot"></i> Live Tracking</small>
+              </div>
+            </div>
+            <div class="col-md-3 col-6">
+              <div class="glass-card p-3 h-100">
+                <small class="text-light-sub text-uppercase fw-bold" style="font-size: 0.7rem;">Active Deliveries</small>
+                <h3 class="fw-bold text-light mb-0" id="activeOrdersCount">0 Orders</h3>
+                <small class="text-warning">In Progress</small>
+              </div>
+            </div>
+            <div class="col-md-3 col-6">
+              <div class="glass-card p-3 h-100">
+                <small class="text-light-sub text-uppercase fw-bold" style="font-size: 0.7rem;">Registered Accounts</small>
+                <h3 class="fw-bold text-info mb-0" id="registeredCountDisplay">0</h3>
+                <small class="text-light-sub">Users Registered</small>
+              </div>
+            </div>
+            <div class="col-md-3 col-6">
+              <div class="glass-card p-3 h-100">
+                <small class="text-light-sub text-uppercase fw-bold" style="font-size: 0.7rem;">System Security Logs</small>
+                <h3 class="fw-bold text-danger mb-0" id="logsCountDisplay">0</h3>
+                <small class="text-light-sub">Actions Audited</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- ACTIVE TAB FUNCTION ONLY -->
+          <div class="tab-content">
+            <!-- ADMIN MESSENGER -->
+            <div class="tab-pane fade show active" id="adminMessengerTab">
+              <div class="glass-card p-4">
+                <h5 class="fw-bold text-warning mb-3"><i class="fa-brands fa-facebook-messenger me-2 text-info"></i>Customer Messages Center</h5>
+                <div class="row">
+                  <div class="col-md-4 border-end border-secondary">
+                    <h6 class="text-light-sub small mb-3 fw-bold">Customer Chats</h6>
+                    <div id="adminChatUserList" class="d-flex flex-column gap-2" style="max-height: 350px; overflow-y: auto;"></div>
+                  </div>
+                  <div class="col-md-8 mt-3 mt-md-0">
+                    <div id="adminActiveChatBox" style="display: none;">
+                      <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom border-secondary">
+                        <strong class="text-warning fs-6" id="chatTargetName">Select a Customer</strong>
+                        <small class="text-light-sub" id="chatTargetMobile"></small>
+                      </div>
+                      <div class="chat-box mb-3" id="adminChatMessages"></div>
+                      <div class="input-group">
+                        <input type="text" id="adminChatInput" class="form-control" placeholder="Type reply as Barista...">
+                        <button type="button" class="btn btn-pogi" onclick="sendAdminReply()"><i class="fa-solid fa-paper-plane me-1"></i> Reply</button>
+                      </div>
+                    </div>
+                    <div id="noChatSelected" class="text-center py-5 text-light-sub">
+                      <i class="fa-solid fa-comments fs-1 mb-2 d-block text-warning"></i>
+                      Select a customer from the left list to respond to messages in real time.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ACCOUNT RECORDS -->
+            <div class="tab-pane fade" id="userRecordsTab">
+              <div class="glass-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <div>
+                    <h5 class="fw-bold text-warning mb-0"><i class="fa-solid fa-book-bookmark me-2"></i>Registered User Accounts CRUD</h5>
+                    <small class="text-light-sub">Manage user accounts. Delete forgotten accounts so customers can re-register.</small>
+                  </div>
+                  <span class="badge bg-warning text-dark fs-6 fw-bold" id="totalRegisteredBadge">0 Accounts</span>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-dark table-hover align-middle small">
+                    <thead>
+                      <tr class="text-warning">
+                        <th>#</th>
+                        <th>Username</th>
+                        <th>Mobile Number</th>
+                        <th>Role ID</th>
+                        <th>Loyalty Stamps</th>
+                        <th>Completed Orders</th>
+                        <th>Registration Date</th>
+                        <th>Actions (CRUD)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="userRecordsTable"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- PRODUCTS CRUD -->
+            <div class="tab-pane fade" id="menuCrudTab">
+              <div class="glass-card p-4 mb-4">
+                <h5 class="fw-bold text-warning mb-3"><i class="fa-solid fa-plus-circle me-2"></i>Add / Update Menu Product</h5>
+                <form id="productForm" onsubmit="saveProduct(event)" class="row g-3">
+                  <input type="hidden" id="prodIndex" value="-1">
+                  <div class="col-md-3">
+                    <label class="form-label small">Product Name</label>
+                    <input type="text" id="prodName" class="form-control" placeholder="e.g. Iced Biscoff Cloud" required>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label small">Category</label>
+                    <select id="prodCategory" class="form-select">
+                      <option value="Coffee Based">Coffee Based</option>
+                      <option value="Non-Coffee">Non-Coffee</option>
+                      <option value="Refreshers">Refreshers</option>
+                      <option value="Matcha">Matcha</option>
+                      <option value="Appetizers">Appetizers</option>
+                    </select>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label small">Price</label>
+                    <input type="number" id="prodPrice" class="form-control" placeholder="149" required>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label small">Product Image File</label>
+                    <input type="file" id="prodImageFile" class="form-control" accept="image/*">
+                  </div>
+                  <div class="col-md-2">
+                    <div class="form-check mt-4">
+                      <input class="form-check-input" type="checkbox" id="prodBestSeller">
+                      <label class="form-check-label text-warning fw-bold" for="prodBestSeller">Is Best Seller?</label>
+                    </div>
+                  </div>
+                  <div class="col-12 text-end">
+                    <button type="button" class="btn btn-secondary btn-sm me-2" onclick="resetProductForm()">Cancel</button>
+                    <button type="submit" class="btn btn-pogi btn-sm px-4"><i class="fa-solid fa-save me-1"></i> Save Product</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="glass-card p-4">
+                <h5 class="fw-bold text-warning mb-3">Active Menu Items</h5>
+                <div class="table-responsive">
+                  <table class="table table-dark table-striped align-middle small">
+                    <thead>
+                      <tr class="text-warning">
+                        <th>Item</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Best Seller?</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adminProductsTable"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- ALLERGEN CRUD -->
+            <div class="tab-pane fade" id="allergenCrudTab">
+              <div class="glass-card p-4">
+                <h5 class="fw-bold text-warning mb-3"><i class="fa-solid fa-pen-to-square me-2"></i>Manage Allergen & Ingredient Information</h5>
+                <div class="table-responsive">
+                  <table class="table table-dark table-hover align-middle small">
+                    <thead>
+                      <tr class="text-warning">
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Ingredients</th>
+                        <th>Allergens</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adminAllergenTable"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- ORDERS -->
+            <div class="tab-pane fade" id="ordersTab">
+              <div class="glass-card p-4 mb-4">
+                <h5 class="fw-bold text-warning mb-3"><i class="fa-solid fa-bell me-2"></i>New Pending Orders</h5>
+                <div class="table-responsive">
+                  <table class="table table-dark table-striped align-middle small">
+                    <thead>
+                      <tr class="text-warning">
+                        <th>Order #</th>
+                        <th>Customer Info</th>
+                        <th>Address & Payment</th>
+                        <th>Items & Total</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adminPendingOrdersTable"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="glass-card p-4">
+                <h5 class="fw-bold text-warning mb-3"><i class="fa-solid fa-motorcycle me-2"></i>Active Deliveries</h5>
+                <div class="table-responsive">
+                  <table class="table table-dark table-striped align-middle small">
+                    <thead>
+                      <tr class="text-warning">
+                        <th>Order #</th>
+                        <th>Customer Name</th>
+                        <th>Address</th>
+                        <th>Total</th>
+                        <th>Delivery Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adminActiveDeliveriesTable"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- SITE CONTENT CMS TAB -->
+            <div class="tab-pane fade" id="siteContentTab">
+              <div class="glass-card p-4 mb-4">
+                <h5 class="fw-bold text-warning mb-3"><i class="fa-solid fa-pen-to-square me-2"></i>Edit About Us & Contact Details</h5>
+                <form onsubmit="saveSiteContent(event)">
+                  <div class="mb-3 text-start">
+                    <label class="form-label small text-light-sub">About Us Description</label>
+                    <textarea id="cmsAboutText" class="form-control" rows="3" required></textarea>
+                  </div>
+                  <div class="row g-3 mb-3">
+                    <div class="col-md-6 text-start">
+                      <label class="form-label small text-light-sub">Contact Phone Number</label>
+                      <input type="text" id="cmsContactPhone" class="form-control" required>
+                    </div>
+                    <div class="col-md-6 text-start">
+                      <label class="form-label small text-light-sub">Store Address / Location</label>
+                      <input type="text" id="cmsContactAddress" class="form-control" required>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-pogi btn-sm px-4"><i class="fa-solid fa-save me-1"></i> Save Landing Details</button>
+                </form>
+              </div>
+
+              <div class="glass-card p-4 mb-4">
+                <h5 class="fw-bold text-warning mb-3"><i class="fa-solid fa-plus-circle me-2"></i>Post New Blog / Promo</h5>
+                <form onsubmit="addBlogPost(event)" class="row g-3">
+                  <div class="col-md-8 text-start">
+                    <label class="form-label small text-light-sub">Promo / Blog Title</label>
+                    <input type="text" id="cmsBlogTitle" class="form-control" placeholder="e.g. Buy 1 Take 1 Iced Spanish Latte!" required>
+                  </div>
+                  <div class="col-md-4 text-start">
+                    <label class="form-label small text-light-sub">Badge / Date Label</label>
+                    <input type="text" id="cmsBlogBadge" class="form-control" placeholder="e.g. Weekend Promo" required>
+                  </div>
+                  <div class="col-12 text-start">
+                    <label class="form-label small text-light-sub">Post Content</label>
+                    <textarea id="cmsBlogContent" class="form-control" rows="2" placeholder="Ilagay ang detalye ng promo o announcement..." required></textarea>
+                  </div>
+                  <div class="col-12 text-end">
+                    <button type="submit" class="btn btn-pogi btn-sm px-4"><i class="fa-solid fa-paper-plane me-1"></i> Publish Post</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="glass-card p-4">
+                <h5 class="fw-bold text-warning mb-3">Active Blog & Promo Posts</h5>
+                <div class="table-responsive">
+                  <table class="table table-dark table-striped align-middle small">
+                    <thead>
+                      <tr class="text-warning">
+                        <th>Title</th>
+                        <th>Badge</th>
+                        <th>Content</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adminBlogsTable"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- USER LOGS -->
+            <div class="tab-pane fade" id="userLogsTab">
+              <div class="glass-card p-4">
+                <h5 class="fw-bold text-warning mb-3"><i class="fa-solid fa-list-check me-2"></i>System Audit Logs</h5>
+                <div class="table-responsive">
+                  <table class="table table-dark table-striped align-middle small">
+                    <thead>
+                      <tr class="text-warning">
+                        <th>Timestamp</th>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Action Performed</th>
+                      </tr>
+                    </thead>
+                    <tbody id="userLogsTable"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <!-- EDIT USER MODAL -->
+  <div class="modal fade" id="editUserModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content glass-card text-light border-warning">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title text-warning fw-bold"><i class="fa-solid fa-user-pen me-2"></i>Edit Account Details</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editUserOriginalUsername">
+          <div class="mb-3 text-start">
+            <label class="form-label small">Username</label>
+            <input type="text" id="editUsername" class="form-control" required>
+          </div>
+          <div class="mb-3 text-start">
+            <label class="form-label small">Registered Mobile Number (+63)</label>
+            <input type="tel" id="editMobile" class="form-control" maxlength="10" required>
+          </div>
+          <div class="mb-3 text-start">
+            <label class="form-label small">Assign Role (1=Customer, 2=Barista, 3=Admin)</label>
+            <select id="editRoleId" class="form-select">
+              <option value="1">1 - Customer</option>
+              <option value="2">2 - Barista</option>
+              <option value="3">3 - Admin</option>
+            </select>
+          </div>
+          <div class="mb-3 text-start">
+            <label class="form-label small">Current Loyalty Stamps (0-20)</label>
+            <input type="number" id="editStamps" class="form-control" min="0" max="20" required>
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-pogi w-100" onclick="saveUserAccountEdit()">Save Account Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT ALLERGEN MODAL -->
+  <div class="modal fade" id="editAllergenModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content glass-card text-light border-warning">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title text-warning fw-bold"><i class="fa-solid fa-pen me-2"></i>Edit Allergen Info</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="allergenProdIndex">
+          <div class="mb-3 text-start">
+            <label class="form-label small">Product Name</label>
+            <input type="text" id="allergenProdName" class="form-control" readonly>
+          </div>
+          <div class="mb-3 text-start">
+            <label class="form-label small">Ingredients List</label>
+            <textarea id="allergenIngredients" class="form-control" rows="3"></textarea>
+          </div>
+          <div class="mb-3 text-start">
+            <label class="form-label small">Allergen Warnings</label>
+            <input type="text" id="allergenWarnings" class="form-control" placeholder="e.g. Dairy, Nuts, Soy">
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-pogi w-100" onclick="saveAllergenInfo()">Update Allergen Info</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT MODAL -->
+  <div class="modal fade" id="chatModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content glass-card border-secondary text-light">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title text-warning fw-bold d-flex align-items-center gap-2">
+            <i class="fa-solid fa-comments"></i> Barista Realtime Chat
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="chat-box mb-3" id="customerChatBox"></div>
+          <div id="imagePreviewArea" class="mb-2 text-start" style="display:none;">
+            <small class="text-warning d-block">Attached Image:</small>
+            <img id="chatImgPreview" src="" class="img-thumbnail" style="max-height: 80px;">
+            <button class="btn btn-sm btn-danger ms-2" onclick="removeChatImage()"><i class="fa-solid fa-trash"></i></button>
+          </div>
+          <div class="input-group">
+            <input type="text" id="customerChatInput" class="form-control" placeholder="Ask about drinks...">
+            <input type="file" id="chatFile" accept="image/*" style="display:none;" onchange="previewChatImage(event)">
+            <button class="btn btn-outline-warning" onclick="document.getElementById('chatFile').click()"><i class="fa-solid fa-image"></i></button>
+            <button class="btn btn-pogi" onclick="sendCustomerMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CART MODAL -->
+  <div class="modal fade" id="cartModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content glass-card border-secondary text-light">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title text-warning fw-bold"><i class="fa-solid fa-cart-shopping me-2"></i>Your Order Cart</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="cartModalBody" class="mb-4">
+            <p class="text-light-sub text-center my-3">Your cart is currently empty.</p>
+          </div>
+
+          <div id="checkoutFormSection" style="display: none;" class="border-top border-secondary pt-3 mb-4">
+            <h6 class="fw-bold text-warning mb-3"><i class="fa-solid fa-truck me-1"></i> Delivery Information</h6>
+            <div class="row g-3">
+              <div class="col-md-6 text-start">
+                <label class="form-label small">Full Name</label>
+                <input type="text" id="orderCustName" class="form-control form-control-sm" placeholder="Juan Dela Cruz" required>
+              </div>
+              <div class="col-md-6 text-start">
+                <label class="form-label small">Contact Number</label>
+                <input type="tel" id="orderCustPhone" class="form-control form-control-sm" placeholder="09123456789" required>
+              </div>
+              <div class="col-12 text-start">
+                <label class="form-label small">Complete Delivery Address</label>
+                <textarea id="orderCustAddress" class="form-control form-control-sm" rows="2" placeholder="Address, Brgy, Lipa City" required></textarea>
+              </div>
+              <div class="col-md-6 text-start">
+                <label class="form-label small">Payment Method</label>
+                <select id="orderPaymentMethod" class="form-select form-select-sm">
+                  <option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
+                  <option value="GCash">GCash</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-top border-secondary pt-3">
+            <h6 class="fw-bold text-warning mb-2"><i class="fa-solid fa-list-check me-1"></i> My Placed Orders</h6>
+            <div id="customerOrderTracker" class="d-flex flex-column gap-2" style="max-height: 200px; overflow-y: auto;">
+              <small class="text-light-sub">No active orders found.</small>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-secondary justify-content-between">
+          <strong class="text-warning fs-5">Total: <span id="cartTotal">0</span></strong>
+          <button class="btn btn-pogi" id="placeOrderBtn" style="display: none;" onclick="submitOnlineOrder()">Place Online Order</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECEIPT MODAL -->
+  <div class="modal fade" id="receiptModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content glass-card text-light border-warning">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title text-warning fw-bold"><i class="fa-solid fa-receipt me-2"></i>Official Digital Receipt</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-3">
+          <div id="printableReceipt" class="receipt-paper">
+            <div class="text-center mb-3">
+              <h4 class="fw-bold mb-0">TIMPLA NI POGI</h4>
+              <small>Kapeng May Bitaw</small><br>
+              <small>JP Laurel Branch, Lipa City</small>
+              <hr style="border-top: 1px dashed #000;">
+            </div>
+            <div class="small mb-2" id="receiptMeta"></div>
+            <hr style="border-top: 1px dashed #000;">
+            <div id="receiptItems" class="small"></div>
+            <hr style="border-top: 1px dashed #000;">
+            <div class="d-flex justify-content-between fw-bold fs-6">
+              <span>TOTAL AMOUNT:</span>
+              <span><span id="receiptTotal">0</span></span>
+            </div>
+            <div class="text-center mt-3 small">
+              <p class="mb-0">Loyalty Stamp Added: <strong id="receiptStamps">+1 Stamp</strong></p>
+              <p class="mb-0">Thank you for ordering!</p>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button class="btn btn-pogi w-100" data-bs-dismiss="modal">Close Receipt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REGISTER FACE POP-UP MODAL -->
+  <div class="modal fade" id="registerFaceModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content glass-card text-light border-warning p-4 text-center">
+        <h5 class="fw-bold text-warning mb-1"><i class="fa-solid fa-face-viewfinder me-2"></i>Face Verification</h5>
+        <p class="small text-light-sub mb-3">Itapat ang mukha sa camera. Ikukumpara ito sa iyong in-upload na ID.</p>
+        
+        <div class="mx-auto mb-3 position-relative" style="width: 260px; height: 260px; border: 3px solid var(--primary-color); border-radius: 16px; overflow: hidden; background: #000;">
+          <video id="modalRegVideo" autoplay playsinline muted style="width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);"></video>
+          <canvas id="modalRegCanvas" style="display:none;"></canvas>
+        </div>
+
+        <div id="modalFaceStatus" class="alert alert-info py-2 px-3 small fw-bold mb-3" style="display:none;"></div>
+
+        <div class="d-flex gap-2 justify-content-center">
+          <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal" onclick="stopModalCamera()">Cancel</button>
+          <button type="button" class="btn btn-pogi px-4" id="btnVerifyCapture" onclick="captureAndMatchFace()">
+            <i class="fa-solid fa-camera me-1"></i> Capture & Verify
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRIVACY MODAL -->
+  <div class="modal fade" id="privacyModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content glass-card text-light border-warning">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title text-warning fw-bold"><i class="fa-solid fa-shield-halved me-2"></i>Data Privacy & Consent</h5>
+        </div>
+        <div class="modal-body small text-start">
+          <p>Welcome to <strong>Timpla Ni Pogi</strong>! Please review and accept our Data Privacy terms:</p>
+          <div class="bg-dark p-3 rounded border border-secondary mb-3" style="max-height: 150px; overflow-y: auto;">
+            <p class="mb-2">1. We collect your username, mobile number, valid ID, and face biometric scan exclusively for verification and account login.</p>
+            <p class="mb-0">2. Compliant with the Data Privacy Act of 2012.</p>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="privacyCheckbox" onchange="togglePrivacyButton()">
+            <label class="form-check-label text-warning fw-bold small" for="privacyCheckbox">
+              I have read and agree to the Data Privacy Terms and Conditions.
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-pogi btn-sm px-4" id="agreePrivacyBtn" disabled onclick="confirmPrivacyAgreement()">Agree & Complete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOOTSTRAP 5 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- APP LOGIC & BIOMETRIC ENGINE -->
+  <script>
+    function togglePrivacyButton() {
+      const isChecked = document.getElementById('privacyCheckbox').checked;
+      document.getElementById('agreePrivacyBtn').disabled = !isChecked;
+    }
+    
+    function confirmPrivacyAgreement() {
+      const privacyModalEl = document.getElementById('privacyModal');
+      const privacyModal = bootstrap.Modal.getInstance(privacyModalEl);
+      privacyModal.hide();
+    
+      document.getElementById('registerForm').style.display = 'none';
+      document.getElementById('privacyCheckbox').checked = false;
+      document.getElementById('agreePrivacyBtn').disabled = true;
+      document.getElementById('otpSection').style.display = 'block';
+    }
+
+    // NAKA-SET NA ANG SUPABASE URL MO
+    const SUPABASE_URL = 'https://rccnjeqmztgglhtdvqah.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_HBll_UBeU7rH-H_abosXIw_55pvODzw';
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const GEMINI_API_KEY = 'AQ.Ab8RN6JBwu4PuE20sOX9I-Ny8kR5vYibAqihapWlRCfL2xzn_A';
+
+    let registeredUsers = [];
+    let chatDatabase = {};
+    let orders = [];
+    let activityLogs = [];
+
+    let currentUser = JSON.parse(localStorage.getItem('tnp_current_user')) || null;
+    let currentRole = localStorage.getItem('tnp_current_role') || null;
+
+    let products = [
+      { 
+        name: "Creamy Iced Biscoff Cloud Latte", 
+        category: "Coffee Based", 
+        price: 199, 
+        isBestSeller: true,
+        img: "",
+        ingredients: "Espresso shot, Whole Milk, Biscoff Spread, Lotus Biscuit Crumbs",
+        allergens: "Dairy, Gluten, Soy"
+      },
+      { 
+        name: "Iced Spanish Latte", 
+        category: "Coffee Based", 
+        price: 149, 
+        isBestSeller: true,
+        img: "",
+        ingredients: "Espresso, Fresh Milk, Condensed Milk",
+        allergens: "Dairy"
+      },
+      { 
+        name: "Iced Americano", 
+        category: "Coffee Based", 
+        price: 109, 
+        isBestSeller: false,
+        img: "",
+        ingredients: "Double Espresso Shot, Filtered Water, Ice",
+        allergens: "None"
+      },
+      { 
+        name: "Iced Nutella Choco Milk", 
+        category: "Non-Coffee", 
+        price: 139, 
+        isBestSeller: true,
+        img: "",
+        ingredients: "Nutella Hazelnut Spread, Fresh Milk, Chocolate Syrup",
+        allergens: "Dairy, Tree Nuts, Soy"
+      },
+      { 
+        name: "Green Apple Refresher", 
+        category: "Refreshers", 
+        price: 79, 
+        isBestSeller: false,
+        img: "",
+        ingredients: "Green Apple Syrup, Sparkling Soda Water, Mint",
+        allergens: "None"
+      },
+      { 
+        name: "Iced Matcha Latte", 
+        category: "Matcha", 
+        price: 139, 
+        isBestSeller: true,
+        ingredients: "Uji Pure Matcha Powder, Steamed/Fresh Milk, Cane Sugar",
+        allergens: "Dairy"
+      },
+      { 
+        name: "Crispy Potato Fries", 
+        category: "Appetizers", 
+        price: 99, 
+        isBestSeller: false,
+        ingredients: "Potato Cuts, Vegetable Oil, Cheese/BBQ Seasoning",
+        allergens: "Dairy"
+      }
+    ];
+
+    let activeAdminChatUser = null;
+    let pendingRegData = null;
+    let cart = [];
+    let activeChatImage = null;
+    let capturedFaceData = null;
+    let isOcrValidated = false;
+
+    async function fetchSupabaseData() {
+      try {
+        const { data: usersData } = await supabaseClient.from('users').select('*');
+        registeredUsers = usersData || [];
+
+        const { data: ordersData } = await supabaseClient.from('orders').select('*');
+        orders = ordersData || [];
+
+        const { data: chatsData } = await supabaseClient.from('chats').select('*');
+        chatDatabase = {};
+        if (chatsData) {
+          chatsData.forEach(row => {
+            if (!chatDatabase[row.username]) chatDatabase[row.username] = [];
+            chatDatabase[row.username].push({ id: row.id, sender: row.sender, text: row.messages, img: row.img });
+          });
+        }
+      } catch (err) {
+        console.error("Error fetching from Supabase:", err);
+      }
+
+      renderBestsellers();
+      renderProducts();
+      renderAllergenGuide();
+      renderAdminProducts();
+      renderAdminAllergenTable();
+      renderOrdersAndDeliveries();
+      renderUserRecords();
+      renderAdminChatUserList();
+      renderLogs();
+      loadLandingAndCmsData();
+
+      if (currentRole === 'admin' || currentRole === 'barista') {
+        document.getElementById('landingNavMenu').style.display = 'none';
+        document.getElementById('customerNavMenu').style.display = 'none';
+        switchView('admin-view');
+      } else if (currentRole === 'customer' && currentUser) {
+        document.getElementById('landingNavMenu').style.display = 'none';
+        document.getElementById('customerNavMenu').style.display = 'flex';
+        renderStampsGrid();
+        renderCustomerChat();
+        switchView('customer-view');
+      } else {
+        document.getElementById('landingNavMenu').style.display = 'flex';
+        document.getElementById('customerNavMenu').style.display = 'none';
+        switchView('landing-view');
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      fetchSupabaseData();
+    });
+
+    function switchView(viewId) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+    }
+
+    function openAuth(tab) {
+      switchView('auth-view');
+      toggleAuthTab(tab);
+    }
+
+    function toggleAuthTab(tab) {
+      if(tab === 'login') {
+        document.getElementById('loginFormContainer').style.display = 'block';
+        document.getElementById('registerForm').style.display = 'none';
+        document.getElementById('otpSection').style.display = 'none';
+        document.getElementById('tabLoginBtn').className = 'btn btn-pogi';
+        document.getElementById('tabRegisterBtn').className = 'btn btn-pogi-outline';
+        stopLoginCamera();
+      } else {
+        document.getElementById('loginFormContainer').style.display = 'none';
+        document.getElementById('registerForm').style.display = 'block';
+        document.getElementById('otpSection').style.display = 'none';
+        document.getElementById('tabLoginBtn').className = 'btn btn-pogi-outline';
+        document.getElementById('tabRegisterBtn').className = 'btn btn-pogi';
+        stopLoginCamera();
+      }
+    }
+
+
+    function prepareImagePayload(fileOrCanvas, maxDim = 900, quality = 0.8) {
+  return new Promise((resolve, reject) => {
+    const drawToBase64 = (source) => {
+      const srcW = source.videoWidth || source.width;
+      const srcH = source.videoHeight || source.height;
+      let w = srcW;
+      let h = srcH;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) {
+          h = Math.round((h * maxDim) / w);
+          w = maxDim;
+        } else {
+          w = Math.round((w * maxDim) / h);
+          h = maxDim;
+        }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(source, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', quality);
+      return { dataUrl, base64: dataUrl.split(',')[1] };
+    };
+
+    if (fileOrCanvas instanceof HTMLCanvasElement || fileOrCanvas instanceof HTMLVideoElement) {
+      resolve(drawToBase64(fileOrCanvas));
+      return;
+    }
+
+    const img = new Image();
+    img.onload = () => resolve(drawToBase64(img));
+    img.onerror = reject;
+    img.src = URL.createObjectURL(fileOrCanvas);
+  });
+}
+
+async function askGeminiStrict(parts, responseSchema, retries = 2) {
+  if (!GEMINI_API_KEY || GEMINI_API_KEY.startsWith('ILAGAY_DITO')) {
+    throw new Error('Wala pang nakalagay na GEMINI_API_KEY sa code.');
+  }
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts }],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: 'application/json',
+          responseSchema
+        }
+      })
+    });
+
+    if (res.ok) {
+      const json = await res.json();
+      const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error('Walang nakuha na sagot mula sa Gemini.');
+      return JSON.parse(text);
+    }
+
+    const errText = await res.text();
+    if (res.status === 503 && attempt < retries) {
+      await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
+      continue;
+    }
+
+    throw new Error(`Gemini API Error (${res.status}): ${errText}`);
+  }
+}
+    // TUGMA NA SA onchange SA HTML (validateIDWithOCR)
+    function resetIdVerificationState() {
+  const fileInput = document.getElementById('regIdFile');
+  const ocrStatus = document.getElementById('ocrStatus');
+  const faceStatusText = document.getElementById('faceStatusText');
+
+  isOcrValidated = false;
+  capturedFaceData = null;
+
+  if (fileInput) fileInput.value = '';
+  if (faceStatusText) faceStatusText.style.display = 'none';
+  if (ocrStatus) {
+    ocrStatus.innerHTML = `<span class="text-warning"><i class="fa-solid fa-circle-info me-1"></i> Paki-upload ang ID na tugma sa napiling ID Type.</span>`;
+  }
+}
+
+// 1. STRICT ID TYPE VALIDATION (DAPAT TUGMA SA PINILING ID TYPE)
+async function validateIDWithOCR(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const selectedIdType = document.getElementById('regIdType').value;
+  const ocrStatus = document.getElementById('ocrStatus');
+  const faceStatusText = document.getElementById('faceStatusText');
+
+  isOcrValidated = false;
+  capturedFaceData = null;
+  if (faceStatusText) faceStatusText.style.display = 'none';
+
+  ocrStatus.innerHTML = `<span class="text-warning"><i class="fa-solid fa-spinner fa-spin me-1"></i> Sinusuri kung tugma sa ${selectedIdType}...</span>`;
+
+  try {
+    const { base64 } = await prepareImagePayload(file, 1000, 0.85);
+
+    const schema = {
+      type: 'OBJECT',
+      properties: {
+        isValidId: { type: 'BOOLEAN' },
+        detectedIdType: { type: 'STRING' },
+        matchesSelectedIdType: { type: 'BOOLEAN' },
+        hasClearFace: { type: 'BOOLEAN' },
+        errorMessage: { type: 'STRING' }
+      },
+      required: ['isValidId', 'detectedIdType', 'matchesSelectedIdType', 'hasClearFace', 'errorMessage']
+    };
+
+    const prompt = `
+      Napiling ID Type ng user: "${selectedIdType}".
+      Suriin ang larawan nang napakahigpit:
+      1. isValidId: true LAMANG kung ito ay tunay na ID card (PhilHealth, Student/School ID, Driver's License, o National ID/UMID). Kung hindi ID, malabo, o random photo, gawing FALSE.
+      2. detectedIdType: tukuyin kung anong klase ng ID ang nakikita sa larawan (hal. PhilHealth, Student, Driver, UMID, o Unknown).
+      3. matchesSelectedIdType: true LAMANG kung ang detectedIdType ay EKSAKTONG tumutugma sa piniling "${selectedIdType}". Halimbawa: kung "${selectedIdType}" ay "PhilHealth" pero ang larawan ay "Student" ID, gawing FALSE.
+      4. hasClearFace: true kung may malinaw na mukha sa ID.
+      5. errorMessage: kung may mali, magbigay ng malinaw na error sa Tagalog (hal. "Error: Pinili mo ang PhilHealth pero School ID ang na-upload."). Kung valid, ilagay ang "".
+    `;
+
+    const result = await askGeminiStrict([
+      { text: prompt },
+      { inlineData: { mimeType: 'image/jpeg', data: base64 } }
+    ], schema);
+
+    if (
+      result.isValidId !== true ||
+      result.matchesSelectedIdType !== true ||
+      result.hasClearFace !== true
+    ) {
+      isOcrValidated = false;
+      capturedFaceData = null;
+      event.target.value = '';
+      const msg = result.errorMessage || `Hindi tugma ang na-upload na ID sa piniling ${selectedIdType}.`;
+      ocrStatus.innerHTML = `<span class="text-danger fw-bold"><i class="fa-solid fa-circle-xmark me-1"></i> ${msg}</span>`;
+      return;
+    }
+
+    isOcrValidated = true;
+    ocrStatus.innerHTML = `<span class="text-success fw-bold"><i class="fa-solid fa-circle-check me-1"></i> Verified: Tugma sa ${selectedIdType} (${result.detectedIdType}).</span>`;
+  } catch (err) {
+    console.error('ID validation error:', err);
+    isOcrValidated = false;
+    capturedFaceData = null;
+    event.target.value = '';
+    ocrStatus.innerHTML = `<span class="text-danger fw-bold"><i class="fa-solid fa-circle-xmark me-1"></i> Error sa pag-check ng ID: ${err.message}</span>`;
+  }
+}
+
+// 2. STRICT FACE CAPTURE VALIDATION (DAPAT IISANG TAO SA ID AT SA CAMERA)
+async function captureAndMatchFace() {
+  const video = document.getElementById('modalRegVideo');
+  const statusBox = document.getElementById('modalFaceStatus');
+  const idFileInput = document.getElementById('regIdFile');
+  const btnVerify = document.getElementById('btnVerifyCapture');
+  const faceStatusText = document.getElementById('faceStatusText');
+
+  capturedFaceData = null;
+  if (faceStatusText) faceStatusText.style.display = 'none';
+
+  if (!isOcrValidated || !idFileInput || !idFileInput.files || !idFileInput.files[0]) {
+    statusBox.style.display = 'block';
+    statusBox.className = 'alert alert-danger py-2 px-3 small fw-bold mb-3';
+    statusBox.innerHTML = `<i class='fa-solid fa-circle-xmark me-1'></i> I-upload at i-verify muna ang ID bago mag-capture ng mukha.`;
+    return;
+  }
+
+  if (!video || !video.srcObject) {
+    statusBox.style.display = 'block';
+    statusBox.className = 'alert alert-danger py-2 px-3 small fw-bold mb-3';
+    statusBox.innerHTML = `<i class='fa-solid fa-circle-xmark me-1'></i> Hindi nakabukas ang camera.`;
+    return;
+  }
+
+  btnVerify.disabled = true;
+  statusBox.style.display = 'block';
+  statusBox.className = 'alert alert-info py-2 px-3 small fw-bold mb-3';
+  statusBox.innerHTML = `<i class='fa-solid fa-spinner fa-spin me-1'></i> Kinukumpara ang mukha sa ID at sa camera...`;
+
+  try {
+    const idPayload = await prepareImagePayload(idFileInput.files[0], 1000, 0.85);
+    const livePayload = await prepareImagePayload(video, 640, 0.85);
+
+    const schema = {
+      type: 'OBJECT',
+      properties: {
+        idFaceFound: { type: 'BOOLEAN' },
+        liveFaceFound: { type: 'BOOLEAN' },
+        isSamePerson: { type: 'BOOLEAN' },
+        matchConfidence: { type: 'NUMBER' },
+        reason: { type: 'STRING' }
+      },
+      required: ['idFaceFound', 'liveFaceFound', 'isSamePerson', 'matchConfidence', 'reason']
+    };
+
+    const prompt = `
+      IMAGE 1: Portrait/mukha ng may-ari sa nakalagay na ID.
+      IMAGE 2: Live camera photo ng taong nagta-try mag-register ngayon.
+
+      Mahigpit na patakaran (STRICT IDENTITY CHECK):
+      - Ikumpara ang facial structure, mata, ilong, bibig, hugis ng mukha, at features ng tao sa IMAGE 1 at IMAGE 2.
+      - Kung IBANG TAO ang nasa IMAGE 2 kumpara sa nakalagay sa IMAGE 1 (halimbawa: iba ang may-ari ng ID sa nakatapat sa camera), DAPAT isSamePerson = FALSE at matchConfidence ay mababa (< 70).
+      - isSamePerson = TRUE LAMANG kung malinaw na IISANG TAO ang nasa IMAGE 1 at IMAGE 2 (matchConfidence >= 85).
+      - Huwag i-approve kung hindi sigurado o kung ibang mukha.
+      - Sa "reason", ipaliwanag kung magkatugma o magkaiba ang mukha.
+    `;
+
+    const result = await askGeminiStrict([
+      { text: prompt },
+      { inlineData: { mimeType: 'image/jpeg', data: idPayload.base64 } },
+      { inlineData: { mimeType: 'image/jpeg', data: livePayload.base64 } }
+    ], schema);
+
+    console.log('[FACE CHECK DEBUG]', result);
+
+    const confidence = Number(result.matchConfidence || 0);
+    const passed =
+      result.idFaceFound === true &&
+      result.liveFaceFound === true &&
+      result.isSamePerson === true &&
+      confidence >= 85;
+
+    if (!passed) {
+      capturedFaceData = null;
+      if (faceStatusText) faceStatusText.style.display = 'none';
+      statusBox.className = 'alert alert-danger py-2 px-3 small fw-bold mb-3';
+      statusBox.innerHTML = `<i class='fa-solid fa-ban me-1'></i> Hindi tugma ang mukha sa ID (${Math.round(confidence)}%). ${result.reason || 'Ibang tao ang nakita sa camera.'}`;
+      btnVerify.disabled = false;
+      return;
+    }
+
+    capturedFaceData = livePayload.dataUrl;
+    stopModalCamera();
+
+    const modalEl = document.getElementById('registerFaceModal');
+    const modalInstance = bootstrap.Modal.getInstance(modalEl);
+    if (modalInstance) modalInstance.hide();
+
+    if (faceStatusText) faceStatusText.style.display = 'block';
+    btnVerify.disabled = false;
+  } catch (err) {
+    console.error('[FACE CHECK ERROR]', err);
+    capturedFaceData = null;
+    if (faceStatusText) faceStatusText.style.display = 'none';
+    statusBox.className = 'alert alert-danger py-2 px-3 small fw-bold mb-3';
+    statusBox.innerHTML = `<i class='fa-solid fa-triangle-exclamation me-1'></i> Error: ${err.message}`;
+    btnVerify.disabled = false;
+  }
+}
+    // FACE-API MODELS LOADER
+    let modelsLoaded = false;
+    async function ensureFaceApiModels() {
+      if (modelsLoaded) return;
+      const MODEL_URL = 'https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights';
+      await Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+        faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+        faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+      ]);
+      modelsLoaded = true;
+    }
+
+    async function openRegisterFaceModal() {
+      const idFileInput = document.getElementById('regIdFile');
+      
+      if (!idFileInput || !idFileInput.files || idFileInput.files.length === 0 || !isOcrValidated) {
+        alert("Please verify the Valid ID first before clicking Register Face!");
+        return;
+      }
+
+      const modalEl = document.getElementById('registerFaceModal');
+      const video = document.getElementById('modalRegVideo');
+      const statusBox = document.getElementById('modalFaceStatus');
+
+      if (!modalEl) {
+        alert("Error: Missing registerFaceModal HTML element.");
+        return;
+      }
+
+      statusBox.style.display = 'block';
+      statusBox.className = "alert alert-info py-2 px-3 small fw-bold mb-3";
+      statusBox.innerHTML = "<i class='fa-solid fa-spinner fa-spin me-1'></i> Opening camera & loading AI models...";
+
+      const myModal = new bootstrap.Modal(modalEl, { backdrop: 'static', keyboard: false });
+      myModal.show();
+
+      try {
+        const [stream] = await Promise.all([
+          navigator.mediaDevices.getUserMedia({ video: { width: 300, height: 300, facingMode: "user" }, audio: false }),
+          ensureFaceApiModels()
+        ]);
+
+        modalCameraStream = stream;
+        video.srcObject = stream;
+        await video.play();
+
+        statusBox.className = "alert alert-warning py-2 px-3 small fw-bold mb-3";
+        statusBox.innerHTML = "<i class='fa-solid fa-camera me-1'></i> Camera Ready! Itapat ang mukha at i-click ang 'Capture & Verify'.";
+
+      } catch (err) {
+        console.error("Camera Error:", err);
+        statusBox.className = "alert alert-danger py-2 px-3 small fw-bold mb-3";
+        statusBox.innerHTML = `<i class='fa-solid fa-triangle-exclamation me-1'></i> <strong>Camera Error:</strong> ${err.message}.`;
+      }
+    }
+
+
+
+    function stopModalCamera() {
+      if (modalCameraStream) {
+        modalCameraStream.getTracks().forEach(track => track.stop());
+        modalCameraStream = null;
+      }
+      const video = document.getElementById('modalRegVideo');
+      if (video) video.srcObject = null;
+    }
+
+    // LOGIN MODES & CAMERA
+    function switchLoginMode(mode) {
+      const passForm = document.getElementById('loginForm');
+      const faceForm = document.getElementById('faceLoginForm');
+      const passBtn = document.getElementById('loginModePassBtn');
+      const faceBtn = document.getElementById('loginModeFaceBtn');
+
+      if (mode === 'password') {
+        passForm.style.display = 'block';
+        faceForm.style.display = 'none';
+        passBtn.className = 'btn btn-sm btn-warning fw-bold';
+        faceBtn.className = 'btn btn-sm btn-outline-warning';
+        stopLoginCamera();
+      } else {
+        passForm.style.display = 'none';
+        faceForm.style.display = 'block';
+        passBtn.className = 'btn btn-sm btn-outline-warning';
+        faceBtn.className = 'btn btn-sm btn-warning fw-bold';
+      }
+    }
+
+    async function startLoginCamera() {
+      const video = document.getElementById('loginVideo');
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 220, facingMode: "user" } });
+        if (video) {
+          video.srcObject = stream;
+          video.play();
+        }
+      } catch (err) {
+        console.error("Login camera error:", err);
+      }
+    }
+
+    function stopLoginCamera() {
+      const video = document.getElementById('loginVideo');
+      if (video && video.srcObject) {
+        const stream = video.srcObject;
+        const tracks = stream.getTracks();
+        tracks.forEach(track => track.stop());
+        video.srcObject = null;
+      }
+    }
+
+    async function handleFaceLogin() {
+      const userVal = document.getElementById('faceLoginUsername').value.trim();
+      const video = document.getElementById('loginVideo');
+      const canvas = document.getElementById('loginCanvas');
+
+      if (!userVal) {
+        alert("Ilagay ang iyong registered username.");
+        return;
+      }
+
+      const user = registeredUsers.find(u => u.username.toLowerCase() === userVal.toLowerCase());
+      if (!user || !user.face_data) {
+        alert("Walang nahanap na Face Biometric record para sa username na ito.");
+        return;
+      }
+
+      if (!video || !video.srcObject) {
+        alert("Buksan muna ang camera para sa Face Login scan.");
+        return;
+      }
+
+      try {
+        await ensureFaceApiModels();
+
+        const registeredImageElement = await faceapi.fetchImage(user.face_data);
+        const regDetection = await faceapi.detectSingleFace(registeredImageElement, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+
+        if (!regDetection) {
+          alert("Error reading registered face data.");
+          return;
+        }
+
+        canvas.width = video.videoWidth || 320;
+        canvas.height = video.videoHeight || 220;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        const liveDetection = await faceapi.detectSingleFace(canvas, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+
+        if (!liveDetection) {
+          alert("Face Login Failed: No live face detected in camera.");
+          return;
+        }
+
+        const faceMatcher = new faceapi.FaceMatcher(regDetection);
+        const bestMatch = faceMatcher.findBestMatch(liveDetection.descriptor);
+
+        if (bestMatch.distance >= 0.6) {
+          alert(`Face Login Denied: Live face does not match registered account for "${user.username}" (Mismatch score: ${bestMatch.distance.toFixed(2)}).`);
+          return;
+        }
+
+        stopLoginCamera();
+        executeLoginSuccess(user);
+
+      } catch (err) {
+        console.error("Face login error:", err);
+        alert("Face Login Error: " + err.message);
+      }
+    }
+
+    function handleUnifiedLogin(e) {
+      e.preventDefault();
+      const userVal = document.getElementById('loginUsername').value.trim();
+      const passVal = document.getElementById('loginPassword').value;
+
+      const user = registeredUsers.find(u => (u.username.toLowerCase() === userVal.toLowerCase() || u.mobile === userVal) && u.password === passVal);
+
+      if (user) {
+        executeLoginSuccess(user);
+      } else {
+        alert("Invalid Username or Password!");
+      }
+    }
+
+    function executeLoginSuccess(user) {
+      currentUser = user;
+      const roleId = Number(user.role_id || 1);
+      if (roleId === 3) currentRole = 'admin';
+      else if (roleId === 2) currentRole = 'barista';
+      else currentRole = 'customer';
+
+      localStorage.setItem('tnp_current_user', JSON.stringify(currentUser));
+      localStorage.setItem('tnp_current_role', currentRole);
+
+      alert(`Welcome back, ${user.username}! Redirecting...`);
+
+      if (currentRole === 'admin' || currentRole === 'barista') {
+        document.getElementById('landingNavMenu').style.display = 'none';
+        document.getElementById('customerNavMenu').style.display = 'none';
+        switchView('admin-view');
+        renderUserRecords();
+        renderLogs();
+      } else {
+        document.getElementById('landingNavMenu').style.display = 'none';
+        document.getElementById('customerNavMenu').style.display = 'flex';
+        renderStampsGrid();
+        renderCustomerChat();
+        switchView('customer-view');
+      }
+    }
+
+    async function handleRegistration(e) {
+      e.preventDefault();
+      const username = document.getElementById('regUsername').value.trim();
+      const mobile = document.getElementById('regMobile').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const idFile = document.getElementById('regIdFile').files[0];
+
+      if (!capturedFaceData) {
+        alert("Kinakailangan ang Face Verification (Register Face) bago magpatuloy.");
+        return;
+      }
+
+      if (!isOcrValidated) {
+        alert("Please upload a valid ID first.");
+        return;
+      }
+
+      const existingMobile = registeredUsers.find(u => u.mobile === mobile);
+      if (existingMobile) {
+        alert("Error: Mobile number has ALREADY been registered!");
+        return;
+      }
+
+      const existingUser = registeredUsers.find(u => u.username.toLowerCase() === username.toLowerCase());
+      if (existingUser) {
+        alert("Error: Username is already taken!");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(uploadEvent) {
+        const idBase64 = uploadEvent.target.result;
+
+        pendingRegData = {
+          username,
+          mobile,
+          password,
+          role_id: 1,
+          stamps: 0,
+          ordersCount: 0,
+          regDate: new Date().toISOString().split('T')[0],
+          id_card: idBase64,
+          face_data: capturedFaceData
+        };
+
+        const privacyModal = new bootstrap.Modal(document.getElementById('privacyModal'));
+        privacyModal.show();
+      };
+
+      if (idFile) {
+        reader.readAsDataURL(idFile);
+      } else {
+        alert("Mag-upload muna ng Valid ID.");
+      }
+    } 
+
+    async function verifyOTP() {
+      if (!pendingRegData) return;
+      
+      const { error } = await supabaseClient.from('users').insert([pendingRegData]);
+      if (error) {
+        alert("Database Error: " + error.message);
+        return;
+      }
+
+      registeredUsers.push(pendingRegData);
+      
+      const welcomeChat = {
+        username: pendingRegData.username,
+        sender: 'barista',
+        messages: `Welcome to Timpla Ni Pogi, ${pendingRegData.username}! Message us here for orders or Birthday Promo verification!`
+      };
+      await supabaseClient.from('chats').insert([welcomeChat]);
+
+      currentUser = pendingRegData;
+      currentRole = 'customer';
+      localStorage.setItem('tnp_current_user', JSON.stringify(currentUser));
+      localStorage.setItem('tnp_current_role', currentRole);
+      pendingRegData = null;
+
+      resetAllAuthForms();
+      document.getElementById('otpSection').style.display = 'none';
+      document.getElementById('registerForm').style.display = 'block';
+
+      alert("Account successfully registered with ID & Face Verification saved to Supabase!");
+      document.getElementById('landingNavMenu').style.display = 'none';
+      document.getElementById('customerNavMenu').style.display = 'flex';
+      fetchSupabaseData();
+      switchView('customer-view');
+    }
+
+    function resetAllAuthForms() {
+      const regForm = document.getElementById('registerForm');
+      if (regForm) regForm.reset();
+
+      const ocrStatus = document.getElementById('ocrStatus');
+      if (ocrStatus) ocrStatus.innerHTML = "";
+
+      const faceStatusText = document.getElementById('faceStatusText');
+      if (faceStatusText) faceStatusText.style.display = 'none';
+
+      const otpInput = document.getElementById('otpInput');
+      if (otpInput) otpInput.value = "";
+
+      capturedFaceData = null;
+      isOcrValidated = false;
+
+      const loginForm = document.getElementById('loginForm');
+      if (loginForm) loginForm.reset();
+
+      const faceLoginUsername = document.getElementById('faceLoginUsername');
+      if (faceLoginUsername) faceLoginUsername.value = "";
+    }
+
+    function logout() {
+      currentUser = null;
+      currentRole = null;
+      localStorage.removeItem('tnp_current_user');
+      localStorage.removeItem('tnp_current_role');
+
+      resetAllAuthForms();
+      stopLoginCamera();
+
+      document.getElementById('customerNavMenu').style.display = 'none';
+      document.getElementById('landingNavMenu').style.display = 'flex';
+      switchView('landing-view');
+    }
+
+    function logAction(user, role, action) {
+      activityLogs.unshift({
+        timestamp: new Date().toLocaleTimeString(),
+        user: user || 'Anonymous',
+        role: role || 'Public',
+        action: action
+      });
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const tbody = document.getElementById('userLogsTable');
+      if(!tbody) return;
+      let html = "";
+      activityLogs.forEach(l => {
+        html += `
+          <tr>
+            <td>${l.timestamp}</td>
+            <td><strong class="text-warning">${l.user}</strong></td>
+            <td><span class="badge bg-info text-dark">${l.role}</span></td>
+            <td>${l.action}</td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html || `<tr><td colspan="4" class="text-center text-light-sub py-3">No system security actions recorded yet.</td></tr>`;
+      document.getElementById('logsCountDisplay').innerText = activityLogs.length;
+    }
+
+    // --- LANDING PAGE & ADMIN CMS LOGIC ---
+    async function loadLandingAndCmsData() {
+      const { data: siteData } = await supabaseClient
+        .from('site_content')
+        .select('*')
+        .eq('id', 1)
+        .single();
+
+      if (siteData) {
+        const aboutEl = document.getElementById('aboutUsTextDisplay');
+        const phoneEl = document.getElementById('contactPhoneDisplay');
+        const addrEl = document.getElementById('contactAddressDisplay');
+        if (aboutEl) aboutEl.innerText = siteData.about_text;
+        if (phoneEl) phoneEl.innerText = siteData.contact_phone;
+        if (addrEl) addrEl.innerText = siteData.contact_address;
+
+        const cmsAbout = document.getElementById('cmsAboutText');
+        const cmsPhone = document.getElementById('cmsContactPhone');
+        const cmsAddr = document.getElementById('cmsContactAddress');
+        if (cmsAbout) cmsAbout.value = siteData.about_text;
+        if (cmsPhone) cmsPhone.value = siteData.contact_phone;
+        if (cmsAddr) cmsAddr.value = siteData.contact_address;
+      }
+
+      const { data: blogs } = await supabaseClient
+        .from('site_blogs')
+        .select('*')
+        .order('id', { ascending: false });
+
+      renderLandingAndAdminBlogs(blogs || []);
+      renderLandingMenu();
+    }
+
+    function toggleAdminSidebar() {
+      const sb = document.getElementById('adminSidebar');
+      if (sb) sb.classList.toggle('open');
+    }
+
+    function closeAdminSidebarOnMobile() {
+      if (window.innerWidth < 992) {
+        const sb = document.getElementById('adminSidebar');
+        if (sb) sb.classList.remove('open');
+      }
+    }
+
+    function renderLandingMenu() {
+      const container = document.getElementById('landingMenuContainer');
+      if (!container) return;
+
+      if (products.length === 0) {
+        container.innerHTML = `<div class="col-12 text-center text-light-sub">No menu items available yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = products.map(p => `
+        <div class="col-md-4 col-lg-3">
+          <div class="glass-card menu-card p-3 h-100 d-flex flex-column justify-content-between text-start">
+            <div>
+              ${p.img ? `<img src="${p.img}" class="w-100 rounded mb-2" style="height: 140px; object-fit: cover;">` : ''}
+              <div class="d-flex justify-content-between align-items-start">
+                <h6 class="fw-bold text-warning mb-1">${p.name}</h6>
+                ${p.isBestSeller ? `<span class="badge bg-warning text-dark">Best</span>` : ''}
+              </div>
+              <small class="text-light-sub d-block mb-2">${p.category}</small>
+              <p class="small text-light-sub mb-2" style="font-size: 0.75rem;">${p.ingredients || ''}</p>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top border-secondary">
+              <span class="fw-bold text-warning">${p.price}</span>
+              <button class="btn btn-pogi btn-sm" onclick="openAuth('login')">Order</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderLandingAndAdminBlogs(blogs) {
+      const landingContainer = document.getElementById('landingBlogContainer');
+      const adminTable = document.getElementById('adminBlogsTable');
+
+      if (landingContainer) {
+        landingContainer.innerHTML = blogs.length > 0 ? blogs.map(b => `
+          <div class="col-md-4">
+            <div class="bg-dark p-4 rounded border border-secondary h-100 d-flex flex-column justify-content-between text-start">
+              <div>
+                <span class="badge bg-warning text-dark mb-2">${b.badge_text}</span>
+                <h5 class="text-warning fw-bold">${b.title}</h5>
+                <p class="small text-light-sub mb-0">${b.content}</p>
+              </div>
+            </div>
+          </div>
+        `).join('') : `<div class="col-12 text-center text-light-sub">No active promos or blog posts.</div>`;
+      }
+
+      if (adminTable) {
+        adminTable.innerHTML = blogs.length > 0 ? blogs.map(b => `
+          <tr>
+            <td class="fw-bold text-warning">${b.title}</td>
+            <td><span class="badge bg-secondary">${b.badge_text}</span></td>
+            <td>${b.content}</td>
+            <td>
+              <button class="btn btn-sm btn-outline-danger" onclick="deleteBlogPost(${b.id})">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `).join('') : `<tr><td colspan="4" class="text-center text-light-sub">No posts found.</td></tr>`;
+      }
+    }
+
+    async function saveSiteContent(event) {
+      event.preventDefault();
+      const about_text = document.getElementById('cmsAboutText').value.trim();
+      const contact_phone = document.getElementById('cmsContactPhone').value.trim();
+      const contact_address = document.getElementById('cmsContactAddress').value.trim();
+
+      const { error } = await supabaseClient
+        .from('site_content')
+        .upsert({ id: 1, about_text, contact_phone, contact_address });
+
+      if (error) {
+        alert("Error updating site details: " + error.message);
+      } else {
+        alert("Landing Page About Us & Contact details updated!");
+        loadLandingAndCmsData();
+      }
+    }
+
+    async function addBlogPost(event) {
+      event.preventDefault();
+      const title = document.getElementById('cmsBlogTitle').value.trim();
+      const badge_text = document.getElementById('cmsBlogBadge').value.trim();
+      const content = document.getElementById('cmsBlogContent').value.trim();
+
+      const { error } = await supabaseClient
+        .from('site_blogs')
+        .insert([{ title, badge_text, content }]);
+
+      if (error) {
+        alert("Error posting blog: " + error.message);
+      } else {
+        document.getElementById('cmsBlogTitle').value = '';
+        document.getElementById('cmsBlogBadge').value = '';
+        document.getElementById('cmsBlogContent').value = '';
+        alert("New Blog/Promo published to Landing Page!");
+        loadLandingAndCmsData();
+      }
+    }
+
+    async function deleteBlogPost(id) {
+      if (!confirm("Delete this blog/promo post?")) return;
+      const { error } = await supabaseClient.from('site_blogs').delete().eq('id', id);
+      if (!error) loadLandingAndCmsData();
+    }
+
+    function renderStampsGrid() {
+      if(!currentUser) return;
+      const grid = document.getElementById('stampsGrid');
+      let html = "";
+      const totalRequired = 20;
+
+      for(let i = 1; i <= totalRequired; i++) {
+        const isStamped = i <= currentUser.stamps;
+        if (i === 20) {
+          html += `<div class="stamp-box ${isStamped ? 'active' : ''}"><i class="fa-solid fa-gift fs-5"></i></div>`;
+        } else {
+          html += `<div class="stamp-box ${isStamped ? 'active' : ''}">${isStamped ? '<i class="fa-solid fa-check"></i>' : i}</div>`;
+        }
+      }
+      grid.innerHTML = html;
+      document.getElementById('userStampsCount').innerText = `${currentUser.stamps} / 20 Completed Orders`;
+
+      const redeemBtn = document.getElementById('redeemBtn');
+      if (currentUser.stamps >= 20) {
+        redeemBtn.disabled = false;
+        redeemBtn.className = "btn btn-pogi btn-sm px-4 py-2";
+      } else {
+        redeemBtn.disabled = true;
+      }
+    }
+
+    async function redeemReward() {
+      if(currentUser && currentUser.stamps >= 20) {
+        currentUser.stamps -= 20;
+        await supabaseClient.from('users').update({ stamps: currentUser.stamps }).eq('username', currentUser.username);
+        alert("Congratulations! You have redeemed 1 FREE DRINK Voucher!");
+        renderStampsGrid();
+      }
+    }
+
+    function renderBestsellers() {
+      const sliderContainer = document.getElementById('bestsellerSlides');
+      const bestSellers = products.filter(p => p.isBestSeller);
+      let html = "";
+
+      bestSellers.forEach((item, idx) => {
+        html += `
+          <div class="carousel-item ${idx === 0 ? 'active' : ''}">
+            <div class="row justify-content-center">
+              <div class="col-md-8">
+                <div class="carousel-3d-card p-4 d-flex flex-column flex-md-row align-items-center gap-4">
+                  <img src="${item.img}" class="carousel-3d-img rounded col-md-5" alt="${item.name}">
+                  <div class="text-start">
+                    <span class="badge bg-warning text-dark mb-2 fw-bold"><i class="fa-solid fa-star me-1"></i> Featured Best Seller</span>
+                    <h3 class="fw-bold text-warning mb-1">${item.name}</h3>
+                    <p class="text-light-sub small mb-2">Category: ${item.category}</p>
+                    <p class="small text-light mb-3"><strong>Ingredients:</strong> ${item.ingredients}</p>
+                    <div class="d-flex align-items-center gap-3">
+                      <span class="fs-4 fw-bold text-warning">${item.price}</span>
+                      <button class="btn btn-pogi btn-sm px-4" onclick="addToCart('${item.name}', ${item.price})">
+                        <i class="fa-solid fa-cart-plus me-1"></i> Order Now
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      sliderContainer.innerHTML = html;
+    }
+
+    function renderProducts() {
+      const container = document.getElementById('productsContainer');
+      const categories = ["Coffee Based", "Non-Coffee", "Refreshers", "Matcha", "Appetizers"];
+      let html = "";
+
+      categories.forEach(cat => {
+        const catProducts = products.filter(p => p.category === cat);
+        if (catProducts.length > 0) {
+          html += `<h4 class="category-title mb-3 mt-4">${cat}</h4><div class="row g-3">`;
+          catProducts.forEach(p => {
+            html += `
+              <div class="col-md-4 col-sm-6">
+                <div class="glass-card menu-card p-3 d-flex flex-column justify-content-between text-start">
+                  <div>
+                    <img src="${p.img}" class="img-fluid rounded mb-2 w-100" style="height: 160px; object-fit: cover;" alt="${p.name}">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <h6 class="fw-bold mb-0 text-warning">${p.name}</h6>
+                      <span class="badge bg-warning text-dark fw-bold fs-6">${p.price}</span>
+                    </div>
+                    <small class="text-warning d-block mt-1">+1 Loyalty Stamp per Order</small>
+                    <p class="text-light-sub small mt-2 mb-0" style="font-size: 0.78rem;"><strong>Contains:</strong> ${p.allergens}</p>
+                  </div>
+                  <button class="btn btn-pogi btn-sm w-100 mt-3" onclick="addToCart('${p.name}', ${p.price})">
+                    <i class="fa-solid fa-plus me-1"></i> Add to Order
+                  </button>
+                </div>
+              </div>
+            `;
+          });
+          html += `</div>`;
+        }
+      });
+      container.innerHTML = html;
+      document.getElementById('productCountDisplay').innerText = products.length;
+    }
+
+    function renderAllergenGuide() {
+      const tbody = document.getElementById('customerAllergenTable');
+      let html = "";
+      products.forEach(p => {
+        html += `
+          <tr>
+            <td><strong class="text-warning">${p.name}</strong></td>
+            <td><span class="badge bg-secondary">${p.category}</span></td>
+            <td class="text-light-sub">${p.ingredients}</td>
+            <td><span class="badge bg-danger">${p.allergens}</span></td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function addToCart(itemName, price) {
+      cart.push({ itemName, price });
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      document.getElementById('cartCount').innerText = cart.length;
+      const modalBody = document.getElementById('cartModalBody');
+      const totalSpan = document.getElementById('cartTotal');
+      const checkoutForm = document.getElementById('checkoutFormSection');
+      const placeOrderBtn = document.getElementById('placeOrderBtn');
+      
+      if (cart.length === 0) {
+        modalBody.innerHTML = `<p class="text-light-sub text-center my-3">Your cart is currently empty.</p>`;
+        totalSpan.innerText = '0';
+        checkoutForm.style.display = 'none';
+        placeOrderBtn.style.display = 'none';
+        renderCustomerOrderTracker();
+        return;
+      }
+
+      let html = '<ul class="list-group list-group-flush bg-transparent mb-3">';
+      let total = 0;
+      cart.forEach((item, idx) => {
+        total += item.price;
+        html += `
+          <li class="list-group-item bg-transparent text-light border-secondary d-flex justify-content-between align-items-center">
+            <span>${item.itemName}</span>
+            <div class="d-flex align-items-center gap-3">
+              <span class="text-warning fw-bold">${item.price}</span>
+              <button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="removeFromCart(${idx})"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </li>
+        `;
+      });
+      html += '</ul>';
+      modalBody.innerHTML = html;
+      totalSpan.innerText = `${total}`;
+      checkoutForm.style.display = 'block';
+      placeOrderBtn.style.display = 'block';
+      renderCustomerOrderTracker();
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      updateCartUI();
+    }
+
+    async function submitOnlineOrder() {
+      if (cart.length === 0 || !currentUser) return;
+
+      const name = document.getElementById('orderCustName').value.trim();
+      const phone = document.getElementById('orderCustPhone').value.trim();
+      const address = document.getElementById('orderCustAddress').value.trim();
+      const paymentMethod = document.getElementById('orderPaymentMethod').value;
+
+      if (!name || !phone || !address) {
+        alert("Please fill in all delivery details!");
+        return;
+      }
+
+      const orderId = Math.floor(100000 + Math.random() * 900000);
+      let total = 0;
+      let itemSummary = [];
+
+      cart.forEach(i => {
+        total += i.price;
+        itemSummary.push(i.itemName);
+      });
+
+      const newOrder = {
+        id: orderId,
+        username: currentUser.username,
+        customerName: name,
+        phone: phone,
+        address: address,
+        paymentMethod: paymentMethod,
+        items: itemSummary.join(", "),
+        total: Number(total),
+        status: "Order Pending",
+        date: new Date().toLocaleString()
+      };
+
+      const { error } = await supabaseClient.from('orders').insert([newOrder]);
+      if (error) {
+        alert("Order DB Error: " + error.message);
+        return;
+      }
+
+      fetchSupabaseData();
+      document.getElementById('orderCustName').value = '';
+      document.getElementById('orderCustPhone').value = '';
+      document.getElementById('orderCustAddress').value = '';
+
+      cart = [];
+      updateCartUI();
+      alert("Order placed successfully to Supabase!");
+    }
+
+    function renderCustomerOrderTracker() {
+      if (!currentUser) return;
+      const trackerContainer = document.getElementById('customerOrderTracker');
+      const userOrders = orders.filter(o => o.username === currentUser.username);
+
+      if (userOrders.length === 0) {
+        trackerContainer.innerHTML = `<small class="text-light-sub">No active orders found.</small>`;
+        return;
+      }
+
+      let html = "";
+      userOrders.forEach(o => {
+        let statusBadgeClass = "bg-warning text-dark";
+        if (o.status === "Order Approved - On The Way") statusBadgeClass = "bg-info text-dark";
+        if (o.status === "Delivered") statusBadgeClass = "bg-success text-white";
+        if (o.status === "Declined") statusBadgeClass = "bg-danger text-white";
+
+        let receiptBtn = "";
+        if (o.status === "Order Approved - On The Way" || o.status === "Delivered") {
+          receiptBtn = `<button class="btn btn-sm btn-outline-warning py-0 px-2 mt-1" onclick="openReceiptModal('${o.id}')"><i class="fa-solid fa-receipt me-1"></i> View Receipt</button>`;
+        } else {
+          receiptBtn = `<small class="text-light-sub fst-italic d-block mt-1" style="font-size: 0.7rem;">Receipt available upon admin approval</small>`;
+        }
+
+        html += `
+          <div class="bg-dark p-2 rounded border border-secondary small text-start">
+            <div class="d-flex justify-content-between align-items-center">
+              <strong class="text-warning">#${o.id}</strong>
+              <span class="badge ${statusBadgeClass} fw-bold" style="font-size: 0.7rem;">${o.status}</span>
+            </div>
+            <div class="text-light-sub mt-1">Items: ${o.items}</div>
+            <div class="d-flex justify-content-between align-items-center mt-1">
+              <span class="text-warning fw-bold">${o.total} (${o.paymentMethod})</span>
+              ${receiptBtn}
+            </div>
+          </div>
+        `;
+      });
+      trackerContainer.innerHTML = html;
+    }
+
+    async function openReceiptModal(orderId) {
+      const o = orders.find(ord => ord.id === orderId);
+      if (!o) return;
+
+      currentUser.stamps += 1;
+      currentUser.ordersCount += 1;
+      await supabaseClient.from('users').update({ stamps: currentUser.stamps, ordersCount: currentUser.ordersCount }).eq('username', currentUser.username);
+      renderStampsGrid();
+
+      document.getElementById('receiptMeta').innerHTML = `
+        <strong>Order ID:</strong> ${o.id}<br>
+        <strong>Date:</strong> ${o.date}<br>
+        <strong>Customer Name:</strong> ${o.customerName} (+63 ${o.phone})<br>
+        <strong>Address:</strong> ${o.address}<br>
+        <strong>Payment:</strong> ${o.paymentMethod}
+      `;
+
+      document.getElementById('receiptItems').innerHTML = `<div class="d-flex justify-content-between"><span>${o.items}</span><span>${o.total}</span></div>`;
+      document.getElementById('receiptTotal').innerText = `${o.total}`;
+
+      const receiptModal = new bootstrap.Modal(document.getElementById('receiptModal'));
+      receiptModal.show();
+    }
+
+    function renderUserRecords() {
+      const tbody = document.getElementById('userRecordsTable');
+      if(!tbody) return;
+      let html = "";
+      registeredUsers.forEach((u, idx) => {
+        html += `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong class="text-warning"><i class="fa-solid fa-user me-1"></i>${u.username}</strong></td>
+            <td>+63 ${u.mobile}</td>
+            <td><span class="badge bg-warning text-dark fw-bold">Role: ${u.role_id || 1}</span></td>
+            <td><span class="badge bg-warning text-dark fw-bold">${u.stamps || 0} Stamps</span></td>
+            <td><span class="badge bg-info text-dark fw-bold">${u.ordersCount || 0} Orders</span></td>
+            <td class="text-light-sub">${u.regDate || '2026-11-09'}</td>
+            <td>
+              <button class="btn btn-sm btn-outline-warning me-1" onclick="openEditUserModal('${u.username}')"><i class="fa-solid fa-pen"></i> Edit</button>
+              <button class="btn btn-sm btn-outline-danger" onclick="deleteUserAccount('${u.username}')"><i class="fa-solid fa-trash"></i> Delete</button>
+            </td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+      document.getElementById('registeredCountDisplay').innerText = registeredUsers.length;
+      document.getElementById('totalRegisteredBadge').innerText = `${registeredUsers.length} Registered Users`;
+    }
+
+    function openEditUserModal(username) {
+      const u = registeredUsers.find(user => user.username === username);
+      if (!u) return;
+
+      document.getElementById('editUserOriginalUsername').value = u.username;
+      document.getElementById('editUsername').value = u.username;
+      document.getElementById('editMobile').value = u.mobile;
+      document.getElementById('editRoleId').value = u.role_id || 1;
+      document.getElementById('editStamps').value = u.stamps || 0;
+
+      const modal = new bootstrap.Modal(document.getElementById('editUserModal'));
+      modal.show();
+    }
+
+    async function saveUserAccountEdit() {
+      const origUsername = document.getElementById('editUserOriginalUsername').value;
+      const newUsername = document.getElementById('editUsername').value.trim();
+      const newMobile = document.getElementById('editMobile').value.trim();
+      const newRoleId = parseInt(document.getElementById('editRoleId').value);
+      const newStamps = parseInt(document.getElementById('editStamps').value);
+
+      await supabaseClient.from('users').update({ username: newUsername, mobile: newMobile, role_id: newRoleId, stamps: newStamps }).eq('username', origUsername);
+      fetchSupabaseData();
+
+      const modalEl = document.getElementById('editUserModal');
+      const modal = bootstrap.Modal.getInstance(modalEl);
+      modal.hide();
+      alert("Account updated in Supabase!");
+    }
+
+    async function deleteUserAccount(username) {
+      if (confirm(`Are you sure you want to delete account "${username}"?`)) {
+        await supabaseClient.from('users').delete().eq('username', username);
+        await supabaseClient.from('chats').delete().eq('username', username);
+        fetchSupabaseData();
+        alert(`Account "${username}" deleted!`);
+      }
+    }
+
+    function renderCustomerChat() {
+      if(!currentUser) return;
+      const chatBox = document.getElementById('customerChatBox');
+      if(!chatBox) return;
+      const messages = chatDatabase[currentUser.username] || [];
+
+      let html = "";
+      messages.forEach(m => {
+        const isCustomerSent = m.sender === "customer";
+        let imgHtml = m.img ? `<br><img src="${m.img}" class="rounded mt-2" style="max-width: 100%; max-height: 120px;">` : '';
+        html += `
+          <div class="chat-bubble-wrapper ${isCustomerSent ? 'customer' : 'barista'}">
+            <div class="chat-bubble">
+              <strong>${isCustomerSent ? 'You' : 'Barista Pogi'}:</strong> ${m.text}${imgHtml}
+            </div>
+          </div>
+        `;
+      });
+      chatBox.innerHTML = html;
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    async function sendCustomerMessage() {
+      if(!currentUser) return;
+      const input = document.getElementById('customerChatInput');
+      const text = input.value.trim();
+
+      if (!text && !activeChatImage) return;
+
+      const newMsg = {
+        username: currentUser.username,
+        sender: "customer",
+        messages: text,
+        img: activeChatImage
+      };
+
+      await supabaseClient.from('chats').insert([newMsg]);
+      input.value = '';
+      removeChatImage();
+      fetchSupabaseData();
+    }
+
+    function renderAdminChatUserList() {
+      const list = document.getElementById('adminChatUserList');
+      if(!list) return;
+      let html = "";
+      registeredUsers.forEach(u => {
+        const userMsgs = chatDatabase[u.username] || [];
+        const lastMsg = userMsgs.length > 0 ? userMsgs[userMsgs.length - 1].text : "No messages yet";
+        const isActive = activeAdminChatUser === u.username;
+
+        html += `
+          <div class="chat-user-item p-2 rounded ${isActive ? 'active' : ''}" onclick="selectAdminChatUser('${u.username}')">
+            <div class="d-flex justify-content-between align-items-center">
+              <strong class="text-warning small"><i class="fa-solid fa-circle-user me-1"></i>${u.username}</strong>
+              <button class="btn btn-sm btn-outline-danger py-0 px-1 border-0" onclick="event.stopPropagation(); deleteUserChatConversation('${u.username}')">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-1">
+              <small class="text-light-sub" style="font-size: 0.68rem;">+63 ${u.mobile}</small>
+            </div>
+            <p class="text-truncate small text-light mb-0" style="max-width: 200px;">${lastMsg}</p>
+          </div>
+        `;
+      });
+      list.innerHTML = html || `<p class="text-light-sub small text-center my-3">No registered users yet.</p>`;
+    }
+
+    async function deleteUserChatConversation(username) {
+      if (confirm(`Burahin ang chat kay "${username}"?`)) {
+        await supabaseClient.from('chats').delete().eq('username', username);
+        fetchSupabaseData();
+      }
+    }
+
+    function selectAdminChatUser(username) {
+      activeAdminChatUser = username;
+      renderAdminChatUserList();
+      renderAdminActiveChat();
+    }
+
+    function renderAdminActiveChat() {
+      if(!activeAdminChatUser) return;
+      const activeBox = document.getElementById('adminActiveChatBox');
+      const noChat = document.getElementById('noChatSelected');
+      if(!activeBox || !noChat) return;
+
+      noChat.style.display = 'none';
+      activeBox.style.display = 'block';
+
+      const userObj = registeredUsers.find(u => u.username === activeAdminChatUser);
+      document.getElementById('chatTargetName').innerText = `Chatting with: ${activeAdminChatUser}`;
+      document.getElementById('chatTargetMobile').innerText = `Mobile: +63 ${userObj ? userObj.mobile : ''}`;
+
+      const chatBox = document.getElementById('adminChatMessages');
+      const messages = chatDatabase[activeAdminChatUser] || [];
+
+      let html = "";
+      messages.forEach(m => {
+        const isAdminSent = m.sender === "barista";
+        let imgHtml = m.img ? `<br><img src="${m.img}" class="rounded mt-2" style="max-width: 100%; max-height: 120px;">` : '';
+        html += `
+          <div class="chat-bubble-wrapper ${isAdminSent ? 'customer' : 'barista'}">
+            <div class="chat-bubble">
+              <strong>${isAdminSent ? 'You (Barista)' : activeAdminChatUser}:</strong> ${m.text}${imgHtml}
+            </div>
+          </div>
+        `;
+      });
+      chatBox.innerHTML = html || `<div class="text-center text-light-sub py-4">Walang mensahe.</div>`;
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    async function sendAdminReply() {
+      if(!activeAdminChatUser) return;
+      const input = document.getElementById('adminChatInput');
+      const text = input.value.trim();
+      if(!text) return;
+
+      const replyMsg = {
+        username: activeAdminChatUser,
+        sender: "barista",
+        messages: text
+      };
+
+      await supabaseClient.from('chats').insert([replyMsg]);
+      input.value = '';
+      fetchSupabaseData();
+    }
+
+    function previewChatImage(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          activeChatImage = evt.target.result;
+          document.getElementById('chatImgPreview').src = activeChatImage;
+          document.getElementById('imagePreviewArea').style.display = 'block';
+        }
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function removeChatImage() {
+      activeChatImage = null;
+      document.getElementById('chatFile').value = '';
+      document.getElementById('imagePreviewArea').style.display = 'none';
+    }
+
+    function renderAdminProducts() {
+      const tbody = document.getElementById('adminProductsTable');
+      if(!tbody) return;
+      let html = "";
+      products.forEach((p, index) => {
+        html += `
+          <tr>
+            <td>
+              <img src="${p.img}" class="rounded me-2" style="width: 35px; height: 35px; object-fit: cover;">
+              <strong class="text-warning">${p.name}</strong>
+            </td>
+            <td><span class="badge bg-secondary">${p.category}</span></td>
+            <td>${p.price}</td>
+            <td>${p.isBestSeller ? '<span class="badge bg-warning text-dark fw-bold">YES</span>' : 'No'}</td>
+            <td>
+              <button class="btn btn-sm btn-outline-warning me-1" onclick="editProduct(${index})"><i class="fa-solid fa-pen"></i></button>
+              <button class="btn btn-sm btn-outline-danger" onclick="deleteProduct(${index})"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function saveProduct(e) {
+      e.preventDefault();
+      const index = parseInt(document.getElementById('prodIndex').value);
+      const name = document.getElementById('prodName').value;
+      const category = document.getElementById('prodCategory').value;
+      const price = parseFloat(document.getElementById('prodPrice').value);
+      const isBestSeller = document.getElementById('prodBestSeller').checked;
+      const imageFileInput = document.getElementById('prodImageFile');
+
+      let img = index !== -1 ? products[index].img : "";
+
+      const finalizeSave = (imgUrl) => {
+        const newProd = { 
+          name, 
+          category, 
+          price, 
+          img: imgUrl, 
+          isBestSeller,
+          ingredients: index === -1 ? "Standard ingredients" : products[index].ingredients,
+          allergens: index === -1 ? "None specified" : products[index].allergens
+        };
+
+        if (index === -1) {
+          products.push(newProd);
+          alert("Product added!");
+        } else {
+          products[index] = newProd;
+          alert("Product updated!");
+        }
+
+        resetProductForm();
+        renderBestsellers();
+        renderProducts();
+        renderAllergenGuide();
+        renderAdminProducts();
+        renderAdminAllergenTable();
+        renderLandingMenu();
+      };
+
+      if (imageFileInput.files && imageFileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          finalizeSave(evt.target.result);
+        };
+        reader.readAsDataURL(imageFileInput.files[0]);
+      } else {
+        finalizeSave(img);
+      }
+    }
+
+    function editProduct(index) {
+      const p = products[index];
+      document.getElementById('prodIndex').value = index;
+      document.getElementById('prodName').value = p.name;
+      document.getElementById('prodCategory').value = p.category;
+      document.getElementById('prodPrice').value = p.price;
+      document.getElementById('prodBestSeller').checked = p.isBestSeller;
+      window.scrollTo(0, 0);
+    }
+
+    function deleteProduct(index) {
+      if (confirm(`Delete ${products[index].name}?`)) {
+        products.splice(index, 1);
+        renderBestsellers();
+        renderProducts();
+        renderAllergenGuide();
+        renderAdminProducts();
+        renderAdminAllergenTable();
+        renderLandingMenu();
+      }
+    }
+
+    function resetProductForm() {
+      document.getElementById('prodIndex').value = "-1";
+      document.getElementById('productForm').reset();
+    }
+
+    function renderAdminAllergenTable() {
+      const tbody = document.getElementById('adminAllergenTable');
+      if(!tbody) return;
+      let html = "";
+      products.forEach((p, index) => {
+        html += `
+          <tr>
+            <td><strong class="text-warning">${p.name}</strong></td>
+            <td><span class="badge bg-secondary">${p.category}</span></td>
+            <td class="text-light-sub">${p.ingredients}</td>
+            <td><span class="badge bg-danger">${p.allergens}</span></td>
+            <td>
+              <button class="btn btn-sm btn-outline-warning" onclick="openEditAllergenModal(${index})"><i class="fa-solid fa-pen"></i> Edit Info</button>
+            </td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function openEditAllergenModal(index) {
+      const p = products[index];
+      document.getElementById('allergenProdIndex').value = index;
+      document.getElementById('allergenProdName').value = p.name;
+      document.getElementById('allergenIngredients').value = p.ingredients;
+      document.getElementById('allergenWarnings').value = p.allergens;
+      const modal = new bootstrap.Modal(document.getElementById('editAllergenModal'));
+      modal.show();
+    }
+
+    function saveAllergenInfo() {
+      const index = parseInt(document.getElementById('allergenProdIndex').value);
+      products[index].ingredients = document.getElementById('allergenIngredients').value;
+      products[index].allergens = document.getElementById('allergenWarnings').value;
+
+      const modalEl = document.getElementById('editAllergenModal');
+      const modal = bootstrap.Modal.getInstance(modalEl);
+      modal.hide();
+
+      renderAllergenGuide();
+      renderAdminAllergenTable();
+      alert("Allergen Info Updated!");
+    }
+
+    function renderOrdersAndDeliveries() {
+      const pendingTbody = document.getElementById('adminPendingOrdersTable');
+      const activeTbody = document.getElementById('adminActiveDeliveriesTable');
+      if(!pendingTbody || !activeTbody) return;
+
+      let pendingHtml = "";
+      let activeHtml = "";
+      let activeCount = 0;
+
+      orders.forEach((o) => {
+        if (o.status === "Order Pending") {
+          pendingHtml += `
+            <tr>
+              <td><strong>#${o.id}</strong></td>
+              <td>${o.customerName}<br><small class="text-warning">+63 ${o.phone}</small></td>
+              <td>${o.address}<br><small class="badge bg-secondary">${o.paymentMethod}</small></td>
+              <td>${o.items}<br><strong class="text-warning">${o.total}</strong></td>
+              <td>
+                <button class="btn btn-sm btn-success me-1 mb-1" onclick="adminProcessOrder('${o.id}', 'accept')"><i class="fa-solid fa-check me-1"></i>Accept</button>
+                <button class="btn btn-sm btn-danger mb-1" onclick="adminProcessOrder('${o.id}', 'decline')"><i class="fa-solid fa-xmark me-1"></i>Decline</button>
+              </td>
+            </tr>
+          `;
+        } else if (o.status === "Order Approved - On The Way" || o.status === "Delivered") {
+          if (o.status !== "Delivered") activeCount++;
+          let isDelivered = o.status === "Delivered";
+
+          activeHtml += `
+            <tr>
+              <td><strong>#${o.id}</strong></td>
+              <td>${o.customerName}</td>
+              <td>${o.address}</td>
+              <td class="text-warning fw-bold">${o.total}</td>
+              <td><span class="badge ${isDelivered ? 'bg-success' : 'bg-info text-dark'} fw-bold">${o.status}</span></td>
+              <td>
+                ${!isDelivered ? `<button class="btn btn-sm btn-primary" onclick="markAsDelivered('${o.id}')"><i class="fa-solid fa-house-circle-check me-1"></i> Mark Delivered</button>` : `<span class="text-success small fw-bold"><i class="fa-solid fa-check-double"></i> Recorded</span>`}
+              </td>
+            </tr>
+          `;
+        }
+      });
+
+      pendingTbody.innerHTML = pendingHtml || `<tr><td colspan="5" class="text-center text-light-sub py-3">No pending orders.</td></tr>`;
+      activeTbody.innerHTML = activeHtml || `<tr><td colspan="6" class="text-center text-light-sub py-3">No active deliveries.</td></tr>`;
+
+      document.getElementById('activeOrdersCount').innerText = `${activeCount} Orders`;
+      
+      let totalSales = 0;
+      orders.forEach(o => {
+        if (o.status === "Delivered") totalSales += Number(o.total || 0);
+      });
+      document.getElementById('totalSalesDisplay').innerText = `${totalSales.toLocaleString()}`;
+
+      if (currentUser) {
+        renderCustomerOrderTracker();
+      }
+    }
+
+    async function adminProcessOrder(orderId, action) {
+      const newStatus = action === 'accept' ? "Order Approved - On The Way" : "Declined";
+      await supabaseClient.from('orders').update({ status: newStatus }).eq('id', orderId);
+      fetchSupabaseData();
+      alert(`Order #${orderId} updated!`);
+    }
+
+    async function markAsDelivered(orderId) {
+      await supabaseClient.from('orders').update({ status: "Delivered" }).eq('id', orderId);
+      fetchSupabaseData();
+      alert(`Order #${orderId} delivered!`);
+    }
+
+    function restartSales() {
+      alert("Sales are tracked automatically via completed orders in Supabase!");
+    }  
+  </script>
+</body>
+</html>
