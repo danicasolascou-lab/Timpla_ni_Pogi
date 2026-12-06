@@ -19,6 +19,20 @@
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
   <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
     :root {
       --primary-color: #d4a373;
       --primary-light: #faedcd;
@@ -35,9 +49,26 @@
       background: linear-gradient(rgba(30, 21, 18, 0.9), rgba(30, 21, 18, 0.95)), url('image/bg.jpg');
       background-size: cover;
       background-position: center;
+      background-repeat: no-repeat;
       color: var(--text-main);
+      width: 100%;
       min-height: 100vh;
+      margin: 0;
+      padding: 0;
       background-attachment: fixed;
+    }
+
+    .full-bleed-hero {
+      width: 100%;
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+    }
+
+    .full-bleed-section {
+      width: 100%;
+      margin: 0;
+      padding: 0;
     }
 
     .glass-card {
@@ -179,16 +210,20 @@
 
     .carousel-3d-card {
       background: var(--card-bg);
-      border: 1px solid var(--glass-border);
-      border-radius: 16px;
+      border: 2px solid var(--glass-border);
+      border-radius: 20px;
       overflow: hidden;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.8);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.85);
+      max-width: 480px;
+      margin: 0 auto;
     }
 
     .carousel-3d-img {
-      height: 220px;
-      object-fit: cover;
+      height: 380px;
       width: 100%;
+      object-fit: contain;
+      background-color: #140d0a;
+      display: block;
     }
 
     .chat-box {
@@ -270,13 +305,15 @@
       color: #e5e7eb !important;
     }
 
-    /* Face Scanner Container sa Login */
     .face-scanner-container {
       position: relative;
       width: 100%;
-      height: 220px;
+      max-width: 320px;
+      aspect-ratio: 1 / 1;
+      height: 320px;
+      margin: 0 auto;
       background: #000;
-      border-radius: 12px;
+      border-radius: 16px;
       overflow: hidden;
       border: 2px solid var(--primary-color);
     }
@@ -288,31 +325,23 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transform: scaleX(-1);
     }
 
-    .scan-line {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 4px;
-      background: #00ffcc;
-      box-shadow: 0 0 15px #00ffcc;
-      animation: scanAnim 2.5s infinite linear;
-      z-index: 10;
-    }
-
-    /* Left Sidebar + Right Admin Workspace */
     .admin-shell {
       display: flex;
-      min-height: 82vh;
+      align-items: flex-start;
       gap: 18px;
       position: relative;
+      width: 100%;
     }
 
     .admin-left-sidebar {
       width: 245px;
       min-width: 245px;
+      height: fit-content;
+      position: sticky;
+      top: 85px;
       background: rgba(24, 16, 13, 0.96);
       border: 1px solid var(--glass-border);
       border-radius: 16px;
@@ -374,13 +403,6 @@
         transform: translateX(0);
       }
     }
-
-    @keyframes scanAnim {
-      0% { top: 0%; }
-      50% { top: 100%; }
-      100% { top: 0%; }
-    }
-    
   </style>
 </head>
 <body>
@@ -432,7 +454,7 @@
   </nav>
 
   <!-- MAIN CONTAINER -->
-  <div class="container my-4">
+  <div class="container-fluid px-3 px-lg-4 my-4">
 
     <!-- LANDING VIEW WITH DYNAMIC SECTIONS -->
     <div id="landing-view" class="view-section active">
@@ -553,13 +575,12 @@
                   <input type="text" id="faceLoginUsername" class="form-control mb-2" placeholder="Enter your registered username" required>
                 </div>
                 <div class="mb-3 text-center">
-                  <label class="form-label small text-uppercase d-block text-start">3D Face Verification Scan</label>
+                  <label class="form-label small text-uppercase d-block text-start">Face Verification Scan</label>
                   <div class="face-scanner-container">
                     <video id="loginVideo" autoplay playsinline muted></video>
                     <canvas id="loginCanvas"></canvas>
-                    <div class="scan-line"></div>
                   </div>
-                  <button type="button" class="btn btn-outline-warning btn-sm mt-2 w-100" onclick="startLoginCamera()"><i class="fa-solid fa-camera me-1"></i> Open Camera for Scan</button>
+                  <button type="button" class="btn btn-outline-warning btn-sm mt-3 w-100" style="max-width: 320px;" onclick="startLoginCamera()"><i class="fa-solid fa-camera me-1"></i> Open Camera for Scan</button>
                 </div>
                 <button type="button" class="btn btn-pogi w-100 py-2" onclick="handleFaceLogin()">Login via Face Biometrics</button>
               </div>
@@ -583,7 +604,7 @@
                 <input type="password" id="regPassword" class="form-control" placeholder="••••••••" required>
               </div>
 
-              <!-- OCR ID UPLOAD (Tugma na sa validateIDWithOCR function) -->
+              <!-- OCR ID UPLOAD -->
               <div class="mb-3 text-start">
                 <label class="form-label small text-uppercase">Select Valid ID Type</label>
                 <select id="regIdType" class="form-select mb-2" required onchange="resetIdVerificationState()">
@@ -608,7 +629,6 @@
               </div>
 
               <button type="submit" class="btn btn-pogi w-100 py-2">Register & Request OTP</button>
-            
             </form>
 
             <!-- OTP VERIFICATION -->
@@ -721,14 +741,12 @@
       </div>
     </div>
 
-
     <!-- ADMIN DASHBOARD -->
     <div id="admin-view" class="view-section">
       <div class="admin-shell">
-        <!-- LEFT SIDEBAR -->
         <aside class="admin-left-sidebar" id="adminSidebar">
           <div class="admin-brand-box justify-content-between">
-                  <button type="button" class="btn-close btn-close-white d-lg-none" onclick="toggleAdminSidebar()"></button>
+            <button type="button" class="btn-close btn-close-white d-lg-none" onclick="toggleAdminSidebar()"></button>
           </div>
 
           <ul class="nav nav-pills flex-column gap-2" id="adminTabs">
@@ -770,7 +788,6 @@
           </ul>
         </aside>
 
-        <!-- RIGHT CONTENT AREA -->
         <div class="admin-main-panel">
           <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
             <div class="d-flex align-items-center gap-3">
@@ -825,7 +842,6 @@
             </div>
           </div>
 
-          <!-- ACTIVE TAB FUNCTION ONLY -->
           <div class="tab-content">
             <!-- ADMIN MESSENGER -->
             <div class="tab-pane fade show active" id="adminMessengerTab">
@@ -1093,6 +1109,7 @@
         </div>
       </div>
     </div>
+  </div>
 
   <!-- EDIT USER MODAL -->
   <div class="modal fade" id="editUserModal" tabindex="-1">
@@ -1353,83 +1370,20 @@
       document.getElementById('otpSection').style.display = 'block';
     }
 
-    // NAKA-SET NA ANG SUPABASE URL MO
+    // SUPABASE CONFIG (EDGE FUNCTION PROXY FOR GEMINI)
     const SUPABASE_URL = 'https://rccnjeqmztgglhtdvqah.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_HBll_UBeU7rH-H_abosXIw_55pvODzw';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    const GEMINI_API_KEY = 'AQ.Ab8RN6JBwu4PuE20sOX9I-Ny8kR5vYibAqihapWlRCfL2xzn_A';
+    const PRODUCT_BUCKET = 'product-images';
 
     let registeredUsers = [];
     let chatDatabase = {};
     let orders = [];
     let activityLogs = [];
+    let products = [];
 
     let currentUser = JSON.parse(localStorage.getItem('tnp_current_user')) || null;
     let currentRole = localStorage.getItem('tnp_current_role') || null;
-
-    let products = [
-      { 
-        name: "Creamy Iced Biscoff Cloud Latte", 
-        category: "Coffee Based", 
-        price: 199, 
-        isBestSeller: true,
-        img: "",
-        ingredients: "Espresso shot, Whole Milk, Biscoff Spread, Lotus Biscuit Crumbs",
-        allergens: "Dairy, Gluten, Soy"
-      },
-      { 
-        name: "Iced Spanish Latte", 
-        category: "Coffee Based", 
-        price: 149, 
-        isBestSeller: true,
-        img: "",
-        ingredients: "Espresso, Fresh Milk, Condensed Milk",
-        allergens: "Dairy"
-      },
-      { 
-        name: "Iced Americano", 
-        category: "Coffee Based", 
-        price: 109, 
-        isBestSeller: false,
-        img: "",
-        ingredients: "Double Espresso Shot, Filtered Water, Ice",
-        allergens: "None"
-      },
-      { 
-        name: "Iced Nutella Choco Milk", 
-        category: "Non-Coffee", 
-        price: 139, 
-        isBestSeller: true,
-        img: "",
-        ingredients: "Nutella Hazelnut Spread, Fresh Milk, Chocolate Syrup",
-        allergens: "Dairy, Tree Nuts, Soy"
-      },
-      { 
-        name: "Green Apple Refresher", 
-        category: "Refreshers", 
-        price: 79, 
-        isBestSeller: false,
-        img: "",
-        ingredients: "Green Apple Syrup, Sparkling Soda Water, Mint",
-        allergens: "None"
-      },
-      { 
-        name: "Iced Matcha Latte", 
-        category: "Matcha", 
-        price: 139, 
-        isBestSeller: true,
-        ingredients: "Uji Pure Matcha Powder, Steamed/Fresh Milk, Cane Sugar",
-        allergens: "Dairy"
-      },
-      { 
-        name: "Crispy Potato Fries", 
-        category: "Appetizers", 
-        price: 99, 
-        isBestSeller: false,
-        ingredients: "Potato Cuts, Vegetable Oil, Cheese/BBQ Seasoning",
-        allergens: "Dairy"
-      }
-    ];
 
     let activeAdminChatUser = null;
     let pendingRegData = null;
@@ -1437,9 +1391,54 @@
     let activeChatImage = null;
     let capturedFaceData = null;
     let isOcrValidated = false;
+    let modalCameraStream = null;
+
+    async function fetchProductsFromSupabase() {
+      const { data, error } = await supabaseClient
+        .from('products')
+        .select('*')
+        .order('id', { ascending: true });
+
+      if (error) {
+        console.error("Error fetching products:", error);
+        return;
+      }
+
+      products = (data || []).map(row => ({
+        id: row.id,
+        name: row.name,
+        category: row.category,
+        price: Number(row.price),
+        img: row.img || row.image_url || "",
+        isBestSeller: Boolean(row.isBestSeller ?? row.is_best_seller ?? false),
+        ingredients: row.ingredients || "Standard ingredients",
+        allergens: row.allergens || "None specified"
+      }));
+    }
+
+    async function uploadProductImageToSupabase(file) {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const filePath = `products/${Date.now()}-${safeName}`;
+
+      const { error: uploadError } = await supabaseClient.storage
+        .from(PRODUCT_BUCKET)
+        .upload(filePath, file, { cacheControl: '3600', upsert: false });
+
+      if (uploadError) {
+        throw new Error("Image upload failed: " + uploadError.message);
+      }
+
+      const { data: urlData } = supabaseClient.storage
+        .from(PRODUCT_BUCKET)
+        .getPublicUrl(filePath);
+
+      return urlData.publicUrl;
+    }
 
     async function fetchSupabaseData() {
       try {
+        await fetchProductsFromSupabase();
+
         const { data: usersData } = await supabaseClient.from('users').select('*');
         registeredUsers = usersData || [];
 
@@ -1518,267 +1517,279 @@
       }
     }
 
-
     function prepareImagePayload(fileOrCanvas, maxDim = 900, quality = 0.8) {
-  return new Promise((resolve, reject) => {
-    const drawToBase64 = (source) => {
-      const srcW = source.videoWidth || source.width;
-      const srcH = source.videoHeight || source.height;
-      let w = srcW;
-      let h = srcH;
-      if (w > maxDim || h > maxDim) {
-        if (w > h) {
-          h = Math.round((h * maxDim) / w);
-          w = maxDim;
-        } else {
-          w = Math.round((w * maxDim) / h);
-          h = maxDim;
+      return new Promise((resolve, reject) => {
+        const drawToBase64 = (source) => {
+          const srcW = source.videoWidth || source.width;
+          const srcH = source.videoHeight || source.height;
+          let w = srcW;
+          let h = srcH;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(source, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          return { dataUrl, base64: dataUrl.split(',')[1] };
+        };
+
+        if (fileOrCanvas instanceof HTMLCanvasElement || fileOrCanvas instanceof HTMLVideoElement) {
+          resolve(drawToBase64(fileOrCanvas));
+          return;
         }
+
+        const img = new Image();
+        img.onload = () => resolve(drawToBase64(img));
+        img.onerror = reject;
+        img.src = URL.createObjectURL(fileOrCanvas);
+      });
+    }
+
+    async function askGeminiStrict(parts, responseSchema, retries = 2) {
+      const normalizedParts = (parts || []).map((part) => {
+        if (part?.inlineData?.data) {
+          return {
+            text: part.text,
+            inlineData: {
+              mimeType: part.inlineData.mimeType || "image/jpeg",
+              data: part.inlineData.data,
+            },
+          };
+        }
+        return part;
+      });
+
+      const functionUrl = `${SUPABASE_URL}/functions/v1/gemini-verify`;
+
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        const res = await fetch(functionUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+            "apikey": SUPABASE_ANON_KEY,
+          },
+          body: JSON.stringify({
+            parts: normalizedParts,
+            responseSchema,
+          }),
+        });
+
+        const rawText = await res.text();
+        let parsedData = null;
+        try {
+          parsedData = JSON.parse(rawText);
+        } catch (_) {
+          parsedData = rawText;
+        }
+
+        if (res.ok) {
+          if (!parsedData || typeof parsedData !== "object") {
+            throw new Error("Walang valid na JSON na nakuha mula sa verification service.");
+          }
+          return parsedData;
+        }
+
+        if ((res.status === 429 || res.status === 503) && attempt < retries) {
+          await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
+          continue;
+        }
+
+        const errDetail = typeof parsedData === "object" ? JSON.stringify(parsedData) : rawText;
+        throw new Error(`Verification API Error (${res.status}): ${errDetail}`);
       }
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(source, 0, 0, w, h);
-      const dataUrl = canvas.toDataURL('image/jpeg', quality);
-      return { dataUrl, base64: dataUrl.split(',')[1] };
-    };
-
-    if (fileOrCanvas instanceof HTMLCanvasElement || fileOrCanvas instanceof HTMLVideoElement) {
-      resolve(drawToBase64(fileOrCanvas));
-      return;
     }
 
-    const img = new Image();
-    img.onload = () => resolve(drawToBase64(img));
-    img.onerror = reject;
-    img.src = URL.createObjectURL(fileOrCanvas);
-  });
-}
-
-async function askGeminiStrict(parts, responseSchema, retries = 2) {
-  if (!GEMINI_API_KEY || GEMINI_API_KEY.startsWith('ILAGAY_DITO')) {
-    throw new Error('Wala pang nakalagay na GEMINI_API_KEY sa code.');
-  }
-
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
-
-  for (let attempt = 0; attempt <= retries; attempt++) {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: {
-          temperature: 0.1,
-          responseMimeType: 'application/json',
-          responseSchema
-        }
-      })
-    });
-
-    if (res.ok) {
-      const json = await res.json();
-      const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!text) throw new Error('Walang nakuha na sagot mula sa Gemini.');
-      return JSON.parse(text);
-    }
-
-    const errText = await res.text();
-    if (res.status === 503 && attempt < retries) {
-      await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
-      continue;
-    }
-
-    throw new Error(`Gemini API Error (${res.status}): ${errText}`);
-  }
-}
-    // TUGMA NA SA onchange SA HTML (validateIDWithOCR)
     function resetIdVerificationState() {
-  const fileInput = document.getElementById('regIdFile');
-  const ocrStatus = document.getElementById('ocrStatus');
-  const faceStatusText = document.getElementById('faceStatusText');
+      const fileInput = document.getElementById('regIdFile');
+      const ocrStatus = document.getElementById('ocrStatus');
+      const faceStatusText = document.getElementById('faceStatusText');
 
-  isOcrValidated = false;
-  capturedFaceData = null;
-
-  if (fileInput) fileInput.value = '';
-  if (faceStatusText) faceStatusText.style.display = 'none';
-  if (ocrStatus) {
-    ocrStatus.innerHTML = `<span class="text-warning"><i class="fa-solid fa-circle-info me-1"></i> Paki-upload ang ID na tugma sa napiling ID Type.</span>`;
-  }
-}
-
-// 1. STRICT ID TYPE VALIDATION (DAPAT TUGMA SA PINILING ID TYPE)
-async function validateIDWithOCR(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-
-  const selectedIdType = document.getElementById('regIdType').value;
-  const ocrStatus = document.getElementById('ocrStatus');
-  const faceStatusText = document.getElementById('faceStatusText');
-
-  isOcrValidated = false;
-  capturedFaceData = null;
-  if (faceStatusText) faceStatusText.style.display = 'none';
-
-  ocrStatus.innerHTML = `<span class="text-warning"><i class="fa-solid fa-spinner fa-spin me-1"></i> Sinusuri kung tugma sa ${selectedIdType}...</span>`;
-
-  try {
-    const { base64 } = await prepareImagePayload(file, 1000, 0.85);
-
-    const schema = {
-      type: 'OBJECT',
-      properties: {
-        isValidId: { type: 'BOOLEAN' },
-        detectedIdType: { type: 'STRING' },
-        matchesSelectedIdType: { type: 'BOOLEAN' },
-        hasClearFace: { type: 'BOOLEAN' },
-        errorMessage: { type: 'STRING' }
-      },
-      required: ['isValidId', 'detectedIdType', 'matchesSelectedIdType', 'hasClearFace', 'errorMessage']
-    };
-
-    const prompt = `
-      Napiling ID Type ng user: "${selectedIdType}".
-      Suriin ang larawan nang napakahigpit:
-      1. isValidId: true LAMANG kung ito ay tunay na ID card (PhilHealth, Student/School ID, Driver's License, o National ID/UMID). Kung hindi ID, malabo, o random photo, gawing FALSE.
-      2. detectedIdType: tukuyin kung anong klase ng ID ang nakikita sa larawan (hal. PhilHealth, Student, Driver, UMID, o Unknown).
-      3. matchesSelectedIdType: true LAMANG kung ang detectedIdType ay EKSAKTONG tumutugma sa piniling "${selectedIdType}". Halimbawa: kung "${selectedIdType}" ay "PhilHealth" pero ang larawan ay "Student" ID, gawing FALSE.
-      4. hasClearFace: true kung may malinaw na mukha sa ID.
-      5. errorMessage: kung may mali, magbigay ng malinaw na error sa Tagalog (hal. "Error: Pinili mo ang PhilHealth pero School ID ang na-upload."). Kung valid, ilagay ang "".
-    `;
-
-    const result = await askGeminiStrict([
-      { text: prompt },
-      { inlineData: { mimeType: 'image/jpeg', data: base64 } }
-    ], schema);
-
-    if (
-      result.isValidId !== true ||
-      result.matchesSelectedIdType !== true ||
-      result.hasClearFace !== true
-    ) {
       isOcrValidated = false;
       capturedFaceData = null;
-      event.target.value = '';
-      const msg = result.errorMessage || `Hindi tugma ang na-upload na ID sa piniling ${selectedIdType}.`;
-      ocrStatus.innerHTML = `<span class="text-danger fw-bold"><i class="fa-solid fa-circle-xmark me-1"></i> ${msg}</span>`;
-      return;
+
+      if (fileInput) fileInput.value = '';
+      if (faceStatusText) faceStatusText.style.display = 'none';
+      if (ocrStatus) {
+        ocrStatus.innerHTML = `<span class="text-warning"><i class="fa-solid fa-circle-info me-1"></i> Paki-upload ang ID na tugma sa napiling ID Type.</span>`;
+      }
     }
 
-    isOcrValidated = true;
-    ocrStatus.innerHTML = `<span class="text-success fw-bold"><i class="fa-solid fa-circle-check me-1"></i> Verified: Tugma sa ${selectedIdType} (${result.detectedIdType}).</span>`;
-  } catch (err) {
-    console.error('ID validation error:', err);
-    isOcrValidated = false;
-    capturedFaceData = null;
-    event.target.value = '';
-    ocrStatus.innerHTML = `<span class="text-danger fw-bold"><i class="fa-solid fa-circle-xmark me-1"></i> Error sa pag-check ng ID: ${err.message}</span>`;
-  }
-}
+    async function validateIDWithOCR(event) {
+      const file = event.target.files[0];
+      if (!file) return;
 
-// 2. STRICT FACE CAPTURE VALIDATION (DAPAT IISANG TAO SA ID AT SA CAMERA)
-async function captureAndMatchFace() {
-  const video = document.getElementById('modalRegVideo');
-  const statusBox = document.getElementById('modalFaceStatus');
-  const idFileInput = document.getElementById('regIdFile');
-  const btnVerify = document.getElementById('btnVerifyCapture');
-  const faceStatusText = document.getElementById('faceStatusText');
+      const selectedIdType = document.getElementById('regIdType').value;
+      const ocrStatus = document.getElementById('ocrStatus');
+      const faceStatusText = document.getElementById('faceStatusText');
 
-  capturedFaceData = null;
-  if (faceStatusText) faceStatusText.style.display = 'none';
-
-  if (!isOcrValidated || !idFileInput || !idFileInput.files || !idFileInput.files[0]) {
-    statusBox.style.display = 'block';
-    statusBox.className = 'alert alert-danger py-2 px-3 small fw-bold mb-3';
-    statusBox.innerHTML = `<i class='fa-solid fa-circle-xmark me-1'></i> I-upload at i-verify muna ang ID bago mag-capture ng mukha.`;
-    return;
-  }
-
-  if (!video || !video.srcObject) {
-    statusBox.style.display = 'block';
-    statusBox.className = 'alert alert-danger py-2 px-3 small fw-bold mb-3';
-    statusBox.innerHTML = `<i class='fa-solid fa-circle-xmark me-1'></i> Hindi nakabukas ang camera.`;
-    return;
-  }
-
-  btnVerify.disabled = true;
-  statusBox.style.display = 'block';
-  statusBox.className = 'alert alert-info py-2 px-3 small fw-bold mb-3';
-  statusBox.innerHTML = `<i class='fa-solid fa-spinner fa-spin me-1'></i> Kinukumpara ang mukha sa ID at sa camera...`;
-
-  try {
-    const idPayload = await prepareImagePayload(idFileInput.files[0], 1000, 0.85);
-    const livePayload = await prepareImagePayload(video, 640, 0.85);
-
-    const schema = {
-      type: 'OBJECT',
-      properties: {
-        idFaceFound: { type: 'BOOLEAN' },
-        liveFaceFound: { type: 'BOOLEAN' },
-        isSamePerson: { type: 'BOOLEAN' },
-        matchConfidence: { type: 'NUMBER' },
-        reason: { type: 'STRING' }
-      },
-      required: ['idFaceFound', 'liveFaceFound', 'isSamePerson', 'matchConfidence', 'reason']
-    };
-
-    const prompt = `
-      IMAGE 1: Portrait/mukha ng may-ari sa nakalagay na ID.
-      IMAGE 2: Live camera photo ng taong nagta-try mag-register ngayon.
-
-      Mahigpit na patakaran (STRICT IDENTITY CHECK):
-      - Ikumpara ang facial structure, mata, ilong, bibig, hugis ng mukha, at features ng tao sa IMAGE 1 at IMAGE 2.
-      - Kung IBANG TAO ang nasa IMAGE 2 kumpara sa nakalagay sa IMAGE 1 (halimbawa: iba ang may-ari ng ID sa nakatapat sa camera), DAPAT isSamePerson = FALSE at matchConfidence ay mababa (< 70).
-      - isSamePerson = TRUE LAMANG kung malinaw na IISANG TAO ang nasa IMAGE 1 at IMAGE 2 (matchConfidence >= 85).
-      - Huwag i-approve kung hindi sigurado o kung ibang mukha.
-      - Sa "reason", ipaliwanag kung magkatugma o magkaiba ang mukha.
-    `;
-
-    const result = await askGeminiStrict([
-      { text: prompt },
-      { inlineData: { mimeType: 'image/jpeg', data: idPayload.base64 } },
-      { inlineData: { mimeType: 'image/jpeg', data: livePayload.base64 } }
-    ], schema);
-
-    console.log('[FACE CHECK DEBUG]', result);
-
-    const confidence = Number(result.matchConfidence || 0);
-    const passed =
-      result.idFaceFound === true &&
-      result.liveFaceFound === true &&
-      result.isSamePerson === true &&
-      confidence >= 85;
-
-    if (!passed) {
+      isOcrValidated = false;
       capturedFaceData = null;
       if (faceStatusText) faceStatusText.style.display = 'none';
-      statusBox.className = 'alert alert-danger py-2 px-3 small fw-bold mb-3';
-      statusBox.innerHTML = `<i class='fa-solid fa-ban me-1'></i> Hindi tugma ang mukha sa ID (${Math.round(confidence)}%). ${result.reason || 'Ibang tao ang nakita sa camera.'}`;
-      btnVerify.disabled = false;
-      return;
+
+      ocrStatus.innerHTML = `<span class="text-warning"><i class="fa-solid fa-spinner fa-spin me-1"></i> Sinusuri kung tugma sa ${selectedIdType}...</span>`;
+
+      try {
+        const { base64 } = await prepareImagePayload(file, 1000, 0.85);
+
+        const schema = {
+          type: 'OBJECT',
+          properties: {
+            isValidId: { type: 'BOOLEAN' },
+            detectedIdType: { type: 'STRING' },
+            matchesSelectedIdType: { type: 'BOOLEAN' },
+            hasClearFace: { type: 'BOOLEAN' },
+            errorMessage: { type: 'STRING' }
+          },
+          required: ['isValidId', 'detectedIdType', 'matchesSelectedIdType', 'hasClearFace', 'errorMessage']
+        };
+
+        const prompt = `
+          Napiling ID Type ng user: "${selectedIdType}".
+          Suriin ang larawan nang napakahigpit:
+          1. isValidId: true LAMANG kung ito ay tunay na ID card (PhilHealth, Student/School ID, Driver's License, o National ID/UMID). Kung hindi ID, malabo, o random photo, gawing FALSE.
+          2. detectedIdType: tukuyin kung anong klase ng ID ang nakikita sa larawan (hal. PhilHealth, Student, Driver, UMID, o Unknown).
+          3. matchesSelectedIdType: true LAMANG kung ang detectedIdType ay EKSAKTONG tumutugma sa piniling "${selectedIdType}". Halimbawa: kung "${selectedIdType}" ay "PhilHealth" pero ang larawan ay "Student" ID, gawing FALSE.
+          4. hasClearFace: true kung may malinaw na mukha sa ID.
+          5. errorMessage: kung may mali, magbigay ng malinaw na error sa Tagalog (hal. "Error: Pinili mo ang PhilHealth pero School ID ang na-upload."). Kung valid, ilagay ang "".
+        `;
+
+        const result = await askGeminiStrict([
+          { text: prompt },
+          { inlineData: { mimeType: 'image/jpeg', data: base64 } }
+        ], schema);
+
+        if (
+          result.isValidId !== true ||
+          result.matchesSelectedIdType !== true ||
+          result.hasClearFace !== true
+        ) {
+          isOcrValidated = false;
+          capturedFaceData = null;
+          event.target.value = '';
+          const msg = result.errorMessage || `Hindi tugma ang na-upload na ID sa piniling ${selectedIdType}.`;
+          ocrStatus.innerHTML = `<span class="text-danger fw-bold"><i class="fa-solid fa-circle-xmark me-1"></i> ${msg}</span>`;
+          return;
+        }
+
+        isOcrValidated = true;
+        ocrStatus.innerHTML = `<span class="text-success fw-bold"><i class="fa-solid fa-circle-check me-1"></i> Verified: Matches ${selectedIdType} (${result.detectedIdType}).</span>`;
+      } catch (err) {
+        console.error('ID validation error:', err);
+        isOcrValidated = false;
+        capturedFaceData = null;
+        event.target.value = '';
+        ocrStatus.innerHTML = `<span class="text-danger fw-bold"><i class="fa-solid fa-circle-xmark me-1"></i> Error sa pag-check ng ID: ${err.message}</span>`;
+      }
     }
 
-    capturedFaceData = livePayload.dataUrl;
-    stopModalCamera();
+    async function captureAndMatchFace() {
+      const video = document.getElementById('modalRegVideo');
+      const statusBox = document.getElementById('modalFaceStatus');
+      const idFileInput = document.getElementById('regIdFile');
+      const btnVerify = document.getElementById('btnVerifyCapture');
+      const faceStatusText = document.getElementById('faceStatusText');
 
-    const modalEl = document.getElementById('registerFaceModal');
-    const modalInstance = bootstrap.Modal.getInstance(modalEl);
-    if (modalInstance) modalInstance.hide();
+      capturedFaceData = null;
+      if (faceStatusText) faceStatusText.style.display = 'none';
 
-    if (faceStatusText) faceStatusText.style.display = 'block';
-    btnVerify.disabled = false;
-  } catch (err) {
-    console.error('[FACE CHECK ERROR]', err);
-    capturedFaceData = null;
-    if (faceStatusText) faceStatusText.style.display = 'none';
-    statusBox.className = 'alert alert-danger py-2 px-3 small fw-bold mb-3';
-    statusBox.innerHTML = `<i class='fa-solid fa-triangle-exclamation me-1'></i> Error: ${err.message}`;
-    btnVerify.disabled = false;
-  }
-}
-    // FACE-API MODELS LOADER
+      if (!isOcrValidated || !idFileInput || !idFileInput.files || !idFileInput.files[0]) {
+        statusBox.style.display = 'block';
+        statusBox.className = 'alert alert-danger py-2 px-3 small fw-bold mb-3';
+        statusBox.innerHTML = `<i class='fa-solid fa-circle-xmark me-1'></i> I-upload at i-verify muna ang ID bago mag-capture ng mukha.`;
+        return;
+      }
+
+      if (!video || !video.srcObject) {
+        statusBox.style.display = 'block';
+        statusBox.className = 'alert alert-danger py-2 px-3 small fw-bold mb-3';
+        statusBox.innerHTML = `<i class='fa-solid fa-circle-xmark me-1'></i> Hindi nakabukas ang camera.`;
+        return;
+      }
+
+      btnVerify.disabled = true;
+      statusBox.style.display = 'block';
+      statusBox.className = 'alert alert-info py-2 px-3 small fw-bold mb-3';
+      statusBox.innerHTML = `<i class='fa-solid fa-spinner fa-spin me-1'></i> Kinukumpara ang mukha sa ID at sa camera...`;
+
+      try {
+        const idPayload = await prepareImagePayload(idFileInput.files[0], 1000, 0.85);
+        const livePayload = await prepareImagePayload(video, 640, 0.85);
+
+        const schema = {
+          type: 'OBJECT',
+          properties: {
+            idFaceFound: { type: 'BOOLEAN' },
+            liveFaceFound: { type: 'BOOLEAN' },
+            isSamePerson: { type: 'BOOLEAN' },
+            matchConfidence: { type: 'NUMBER' },
+            reason: { type: 'STRING' }
+          },
+          required: ['idFaceFound', 'liveFaceFound', 'isSamePerson', 'matchConfidence', 'reason']
+        };
+
+        const prompt = `
+          IMAGE 1: Portrait/mukha ng may-ari sa nakalagay na ID.
+          IMAGE 2: Live camera photo ng taong nagta-try mag-register ngayon.
+
+          Mahigpit na patakaran (STRICT IDENTITY CHECK):
+          - Ikumpara ang facial structure, mata, ilong, bibig, hugis ng mukha, at features ng tao sa IMAGE 1 at IMAGE 2.
+          - Kung IBANG TAO ang nasa IMAGE 2 kumpara sa nakalagay sa IMAGE 1 (halimbawa: iba ang may-ari ng ID sa nakatapat sa camera), DAPAT isSamePerson = FALSE at matchConfidence ay mababa (< 70).
+          - isSamePerson = TRUE LAMANG kung malinaw na IISANG TAO ang nasa IMAGE 1 at IMAGE 2 (matchConfidence >= 85).
+          - Huwag i-approve kung hindi sigurado o kung ibang mukha.
+          - Sa "reason", ipaliwanag kung magkatugma o magkaiba ang mukha.
+        `;
+
+        const result = await askGeminiStrict([
+          { text: prompt },
+          { inlineData: { mimeType: 'image/jpeg', data: idPayload.base64 } },
+          { inlineData: { mimeType: 'image/jpeg', data: livePayload.base64 } }
+        ], schema);
+
+        const confidence = Number(result.matchConfidence || 0);
+        const passed =
+          result.idFaceFound === true &&
+          result.liveFaceFound === true &&
+          result.isSamePerson === true &&
+          confidence >= 85;
+
+        if (!passed) {
+          capturedFaceData = null;
+          if (faceStatusText) faceStatusText.style.display = 'none';
+          statusBox.className = 'alert alert-danger py-2 px-3 small fw-bold mb-3';
+          statusBox.innerHTML = `<i class='fa-solid fa-ban me-1'></i> Hindi tugma ang mukha sa ID (${Math.round(confidence)}%). ${result.reason || 'Ibang tao ang nakita sa camera.'}`;
+          btnVerify.disabled = false;
+          return;
+        }
+
+        capturedFaceData = livePayload.dataUrl;
+        stopModalCamera();
+
+        const modalEl = document.getElementById('registerFaceModal');
+        const modalInstance = bootstrap.Modal.getInstance(modalEl);
+        if (modalInstance) modalInstance.hide();
+
+        if (faceStatusText) faceStatusText.style.display = 'block';
+        btnVerify.disabled = false;
+      } catch (err) {
+        console.error('[FACE CHECK ERROR]', err);
+        capturedFaceData = null;
+        if (faceStatusText) faceStatusText.style.display = 'none';
+        statusBox.className = 'alert alert-danger py-2 px-3 small fw-bold mb-3';
+        statusBox.innerHTML = `<i class='fa-solid fa-triangle-exclamation me-1'></i> Error: ${err.message}`;
+        btnVerify.disabled = false;
+      }
+    }
+
     let modelsLoaded = false;
     async function ensureFaceApiModels() {
       if (modelsLoaded) return;
@@ -1835,8 +1846,6 @@ async function captureAndMatchFace() {
       }
     }
 
-
-
     function stopModalCamera() {
       if (modalCameraStream) {
         modalCameraStream.getTracks().forEach(track => track.stop());
@@ -1846,7 +1855,6 @@ async function captureAndMatchFace() {
       if (video) video.srcObject = null;
     }
 
-    // LOGIN MODES & CAMERA
     function switchLoginMode(mode) {
       const passForm = document.getElementById('loginForm');
       const faceForm = document.getElementById('faceLoginForm');
@@ -1870,7 +1878,9 @@ async function captureAndMatchFace() {
     async function startLoginCamera() {
       const video = document.getElementById('loginVideo');
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 220, facingMode: "user" } });
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: 400, height: 400, facingMode: "user" }
+        });
         if (video) {
           video.srcObject = stream;
           video.play();
@@ -1896,7 +1906,7 @@ async function captureAndMatchFace() {
       const canvas = document.getElementById('loginCanvas');
 
       if (!userVal) {
-        alert("Ilagay ang iyong registered username.");
+        alert("Please input registered username.");
         return;
       }
 
@@ -1922,8 +1932,8 @@ async function captureAndMatchFace() {
           return;
         }
 
-        canvas.width = video.videoWidth || 320;
-        canvas.height = video.videoHeight || 220;
+        canvas.width = video.videoWidth || 400;
+        canvas.height = video.videoHeight || 400;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
@@ -2148,7 +2158,6 @@ async function captureAndMatchFace() {
       document.getElementById('logsCountDisplay').innerText = activityLogs.length;
     }
 
-    // --- LANDING PAGE & ADMIN CMS LOGIC ---
     async function loadLandingAndCmsData() {
       const { data: siteData } = await supabaseClient
         .from('site_content')
@@ -2202,25 +2211,28 @@ async function captureAndMatchFace() {
         return;
       }
 
-      container.innerHTML = products.map(p => `
-        <div class="col-md-4 col-lg-3">
-          <div class="glass-card menu-card p-3 h-100 d-flex flex-column justify-content-between text-start">
-            <div>
-              ${p.img ? `<img src="${p.img}" class="w-100 rounded mb-2" style="height: 140px; object-fit: cover;">` : ''}
-              <div class="d-flex justify-content-between align-items-start">
-                <h6 class="fw-bold text-warning mb-1">${p.name}</h6>
-                ${p.isBestSeller ? `<span class="badge bg-warning text-dark">Best</span>` : ''}
+      container.innerHTML = products.map(p => {
+        const imgSrc = p.img || "image/logo.png";
+        return `
+          <div class="col-md-4 col-lg-3">
+            <div class="glass-card menu-card p-3 h-100 d-flex flex-column justify-content-between text-start">
+              <div>
+                <img src="${imgSrc}" class="w-100 rounded mb-2" style="height: 140px; object-fit: contain; background-color: #140d0a;" alt="${p.name}">
+                <div class="d-flex justify-content-between align-items-start">
+                  <h6 class="fw-bold text-warning mb-1">${p.name}</h6>
+                  ${p.isBestSeller ? `<span class="badge bg-warning text-dark">Best</span>` : ''}
+                </div>
+                <small class="text-light-sub d-block mb-2">${p.category}</small>
+                <p class="small text-light-sub mb-2" style="font-size: 0.75rem;">${p.ingredients || ''}</p>
               </div>
-              <small class="text-light-sub d-block mb-2">${p.category}</small>
-              <p class="small text-light-sub mb-2" style="font-size: 0.75rem;">${p.ingredients || ''}</p>
-            </div>
-            <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top border-secondary">
-              <span class="fw-bold text-warning">${p.price}</span>
-              <button class="btn btn-pogi btn-sm" onclick="openAuth('login')">Order</button>
+              <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top border-secondary">
+                <span class="fw-bold text-warning">${p.price}</span>
+                <button class="btn btn-pogi btn-sm" onclick="openAuth('login')">Order</button>
+              </div>
             </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function renderLandingAndAdminBlogs(blogs) {
@@ -2340,27 +2352,34 @@ async function captureAndMatchFace() {
     function renderBestsellers() {
       const sliderContainer = document.getElementById('bestsellerSlides');
       const bestSellers = products.filter(p => p.isBestSeller);
-      let html = "";
+      if (bestSellers.length === 0) {
+        sliderContainer.innerHTML = `<div class="carousel-item active"><div class="text-center text-light-sub py-4">No best sellers yet.</div></div>`;
+        return;
+      }
 
+      let html = "";
       bestSellers.forEach((item, idx) => {
+        const imgSrc = item.img || "image/logo.png";
         html += `
           <div class="carousel-item ${idx === 0 ? 'active' : ''}">
-            <div class="row justify-content-center">
-              <div class="col-md-8">
-                <div class="carousel-3d-card p-4 d-flex flex-column flex-md-row align-items-center gap-4">
-                  <img src="${item.img}" class="carousel-3d-img rounded col-md-5" alt="${item.name}">
-                  <div class="text-start">
-                    <span class="badge bg-warning text-dark mb-2 fw-bold"><i class="fa-solid fa-star me-1"></i> Featured Best Seller</span>
-                    <h3 class="fw-bold text-warning mb-1">${item.name}</h3>
-                    <p class="text-light-sub small mb-2">Category: ${item.category}</p>
-                    <p class="small text-light mb-3"><strong>Ingredients:</strong> ${item.ingredients}</p>
-                    <div class="d-flex align-items-center gap-3">
-                      <span class="fs-4 fw-bold text-warning">${item.price}</span>
-                      <button class="btn btn-pogi btn-sm px-4" onclick="addToCart('${item.name}', ${item.price})">
-                        <i class="fa-solid fa-cart-plus me-1"></i> Order Now
-                      </button>
-                    </div>
+            <div class="d-flex justify-content-center px-2">
+              <div class="carousel-3d-card w-100">
+                <div class="position-relative">
+                  <img src="${imgSrc}" class="carousel-3d-img" alt="${item.name}">
+                  <span class="badge bg-warning text-dark fw-bold position-absolute top-0 start-0 m-3 px-3 py-2 shadow">
+                    <i class="fa-solid fa-star me-1"></i> Featured Best Seller
+                  </span>
+                </div>
+                <div class="p-4 text-start">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <h4 class="fw-bold text-warning mb-0">${item.name}</h4>
+                    <span class="fs-4 fw-bold text-warning">₱${item.price}</span>
                   </div>
+                  <p class="text-light-sub small mb-2">Category: ${item.category}</p>
+                  <p class="small text-light mb-3"><strong>Ingredients:</strong> ${item.ingredients}</p>
+                  <button class="btn btn-pogi w-100 py-2 fw-bold" onclick="addToCart('${item.name}', ${item.price})">
+                    <i class="fa-solid fa-cart-plus me-1"></i> Order Now
+                  </button>
                 </div>
               </div>
             </div>
@@ -2380,11 +2399,12 @@ async function captureAndMatchFace() {
         if (catProducts.length > 0) {
           html += `<h4 class="category-title mb-3 mt-4">${cat}</h4><div class="row g-3">`;
           catProducts.forEach(p => {
+            const imgSrc = p.img || "image/logo.png";
             html += `
               <div class="col-md-4 col-sm-6">
                 <div class="glass-card menu-card p-3 d-flex flex-column justify-content-between text-start">
                   <div>
-                    <img src="${p.img}" class="img-fluid rounded mb-2 w-100" style="height: 160px; object-fit: cover;" alt="${p.name}">
+                    <img src="${imgSrc}" class="img-fluid rounded mb-2 w-100" style="height: 160px; object-fit: contain; background-color: #140d0a;" alt="${p.name}">
                     <div class="d-flex justify-content-between align-items-center">
                       <h6 class="fw-bold mb-0 text-warning">${p.name}</h6>
                       <span class="badge bg-warning text-dark fw-bold fs-6">${p.price}</span>
@@ -2402,7 +2422,7 @@ async function captureAndMatchFace() {
           html += `</div>`;
         }
       });
-      container.innerHTML = html;
+      container.innerHTML = html || `<div class="text-center text-light-sub py-4">No store products available yet.</div>`;
       document.getElementById('productCountDisplay').innerText = products.length;
     }
 
@@ -2419,7 +2439,7 @@ async function captureAndMatchFace() {
           </tr>
         `;
       });
-      tbody.innerHTML = html;
+      tbody.innerHTML = html || `<tr><td colspan="4" class="text-center text-light-sub py-3">No allergen records yet.</td></tr>`;
     }
 
     function addToCart(itemName, price) {
@@ -2461,7 +2481,7 @@ async function captureAndMatchFace() {
       modalBody.innerHTML = html;
       totalSpan.innerText = `${total}`;
       checkoutForm.style.display = 'block';
-      placeOrderBtn.style.display = 'block';
+      placeOrderBtn.style.display = 'block'; 
       renderCustomerOrderTracker();
     }
 
@@ -2470,56 +2490,67 @@ async function captureAndMatchFace() {
       updateCartUI();
     }
 
-    async function submitOnlineOrder() {
-      if (cart.length === 0 || !currentUser) return;
+   async function triggerOrderBuzzer() {
+  try {
+    await fetch("http://192.168.72.154/buzz", { method: "GET" });
+  } catch (err) {
+    console.warn("Buzzer not reachable:", err);
+  }
+}
 
-      const name = document.getElementById('orderCustName').value.trim();
-      const phone = document.getElementById('orderCustPhone').value.trim();
-      const address = document.getElementById('orderCustAddress').value.trim();
-      const paymentMethod = document.getElementById('orderPaymentMethod').value;
+async function submitOnlineOrder() {
+  if (cart.length === 0 || !currentUser) return;
 
-      if (!name || !phone || !address) {
-        alert("Please fill in all delivery details!");
-        return;
-      }
+  const name = document.getElementById('orderCustName').value.trim();
+  const phone = document.getElementById('orderCustPhone').value.trim();
+  const address = document.getElementById('orderCustAddress').value.trim();
+  const paymentMethod = document.getElementById('orderPaymentMethod').value;
 
-      const orderId = Math.floor(100000 + Math.random() * 900000);
-      let total = 0;
-      let itemSummary = [];
+  if (!name || !phone || !address) {
+    alert("Please fill in all delivery details!");
+    return;
+  }
 
-      cart.forEach(i => {
-        total += i.price;
-        itemSummary.push(i.itemName);
-      });
+  const orderId = Math.floor(100000 + Math.random() * 900000);
+  let total = 0;
+  let itemSummary = [];
 
-      const newOrder = {
-        id: orderId,
-        username: currentUser.username,
-        customerName: name,
-        phone: phone,
-        address: address,
-        paymentMethod: paymentMethod,
-        items: itemSummary.join(", "),
-        total: Number(total),
-        status: "Order Pending",
-        date: new Date().toLocaleString()
-      };
+  cart.forEach(i => {
+    total += i.price;
+    itemSummary.push(i.itemName);
+  });
 
-      const { error } = await supabaseClient.from('orders').insert([newOrder]);
-      if (error) {
-        alert("Order DB Error: " + error.message);
-        return;
-      }
+  const newOrder = {
+    id: orderId,
+    username: currentUser.username,
+    customerName: name,
+    phone: phone,
+    address: address,
+    paymentMethod: paymentMethod,
+    items: itemSummary.join(", "),
+    total: Number(total),
+    status: "Order Pending",
+    date: new Date().toLocaleString()
+  };
 
-      fetchSupabaseData();
-      document.getElementById('orderCustName').value = '';
-      document.getElementById('orderCustPhone').value = '';
-      document.getElementById('orderCustAddress').value = '';
+  const { error } = await supabaseClient.from('orders').insert([newOrder]);
+  if (error) {
+    alert("Order DB Error: " + error.message);
+    return;
+  }
 
-      cart = [];
-      updateCartUI();
-      alert("Order placed successfully to Supabase!");
-    }
+  // Patunugin ang ESP-32 buzzer kapag may bagong order
+  await triggerOrderBuzzer();
+
+  fetchSupabaseData();
+  document.getElementById('orderCustName').value = '';
+  document.getElementById('orderCustPhone').value = '';
+  document.getElementById('orderCustAddress').value = '';
+
+  cart = [];
+  updateCartUI();
+  alert("Order placed successfully to Supabase!");
+}
 
     function renderCustomerOrderTracker() {
       if (!currentUser) return;
@@ -2801,100 +2832,120 @@ async function captureAndMatchFace() {
       document.getElementById('imagePreviewArea').style.display = 'none';
     }
 
+    // --- SUPABASE STORAGE + DATABASE PRODUCT CRUD ---
     function renderAdminProducts() {
       const tbody = document.getElementById('adminProductsTable');
       if(!tbody) return;
       let html = "";
-      products.forEach((p, index) => {
+      products.forEach((p) => {
+        const imgSrc = p.img || "image/logo.png";
         html += `
           <tr>
             <td>
-              <img src="${p.img}" class="rounded me-2" style="width: 35px; height: 35px; object-fit: cover;">
+              <img src="${imgSrc}" class="rounded me-2" style="width: 35px; height: 35px; object-fit: cover;">
               <strong class="text-warning">${p.name}</strong>
             </td>
             <td><span class="badge bg-secondary">${p.category}</span></td>
             <td>${p.price}</td>
             <td>${p.isBestSeller ? '<span class="badge bg-warning text-dark fw-bold">YES</span>' : 'No'}</td>
             <td>
-              <button class="btn btn-sm btn-outline-warning me-1" onclick="editProduct(${index})"><i class="fa-solid fa-pen"></i></button>
-              <button class="btn btn-sm btn-outline-danger" onclick="deleteProduct(${index})"><i class="fa-solid fa-trash"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-warning me-1" onclick="editProduct(${p.id})"><i class="fa-solid fa-pen"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteProduct(${p.id})"><i class="fa-solid fa-trash"></i></button>
             </td>
           </tr>
         `;
       });
-      tbody.innerHTML = html;
+      tbody.innerHTML = html || `<tr><td colspan="5" class="text-center text-light-sub py-3">No products in database yet.</td></tr>`;
+      document.getElementById('productCountDisplay').innerText = products.length;
     }
 
-    function saveProduct(e) {
+    async function saveProduct(e) {
       e.preventDefault();
-      const index = parseInt(document.getElementById('prodIndex').value);
-      const name = document.getElementById('prodName').value;
+
+      const editIdVal = document.getElementById('prodIndex').value;
+      const isEditing = editIdVal !== "-1" && editIdVal !== "";
+      const productId = isEditing ? Number(editIdVal) : null;
+
+      const name = document.getElementById('prodName').value.trim();
       const category = document.getElementById('prodCategory').value;
       const price = parseFloat(document.getElementById('prodPrice').value);
       const isBestSeller = document.getElementById('prodBestSeller').checked;
       const imageFileInput = document.getElementById('prodImageFile');
 
-      let img = index !== -1 ? products[index].img : "";
+      const existingProd = isEditing ? products.find(p => p.id === productId) : null;
+      let finalImgUrl = existingProd ? (existingProd.img || "") : "";
 
-      const finalizeSave = (imgUrl) => {
-        const newProd = { 
-          name, 
-          category, 
-          price, 
-          img: imgUrl, 
+      try {
+        if (imageFileInput.files && imageFileInput.files[0]) {
+          finalImgUrl = await uploadProductImageToSupabase(imageFileInput.files[0]);
+        }
+
+        const payload = {
+          name,
+          category,
+          price,
+          img: finalImgUrl,
           isBestSeller,
-          ingredients: index === -1 ? "Standard ingredients" : products[index].ingredients,
-          allergens: index === -1 ? "None specified" : products[index].allergens
+          ingredients: existingProd ? existingProd.ingredients : "Standard ingredients",
+          allergens: existingProd ? existingProd.allergens : "None specified"
         };
 
-        if (index === -1) {
-          products.push(newProd);
-          alert("Product added!");
+        if (!isEditing) {
+          const { error } = await supabaseClient.from('products').insert([payload]);
+          if (error) throw new Error("Database insert failed: " + error.message);
+          alert("Product added & saved to Supabase!");
         } else {
-          products[index] = newProd;
-          alert("Product updated!");
+          const { error } = await supabaseClient
+            .from('products')
+            .update(payload)
+            .eq('id', productId);
+          if (error) throw new Error("Database update failed: " + error.message);
+          alert("Product updated in Supabase!");
         }
 
         resetProductForm();
+        await fetchProductsFromSupabase();
         renderBestsellers();
         renderProducts();
         renderAllergenGuide();
         renderAdminProducts();
         renderAdminAllergenTable();
         renderLandingMenu();
-      };
-
-      if (imageFileInput.files && imageFileInput.files[0]) {
-        const reader = new FileReader();
-        reader.onload = function(evt) {
-          finalizeSave(evt.target.result);
-        };
-        reader.readAsDataURL(imageFileInput.files[0]);
-      } else {
-        finalizeSave(img);
+      } catch (err) {
+        console.error(err);
+        alert(err.message);
       }
     }
 
-    function editProduct(index) {
-      const p = products[index];
-      document.getElementById('prodIndex').value = index;
+    function editProduct(id) {
+      const p = products.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById('prodIndex').value = p.id;
       document.getElementById('prodName').value = p.name;
       document.getElementById('prodCategory').value = p.category;
       document.getElementById('prodPrice').value = p.price;
-      document.getElementById('prodBestSeller').checked = p.isBestSeller;
+      document.getElementById('prodBestSeller').checked = Boolean(p.isBestSeller);
       window.scrollTo(0, 0);
     }
 
-    function deleteProduct(index) {
-      if (confirm(`Delete ${products[index].name}?`)) {
-        products.splice(index, 1);
-        renderBestsellers();
-        renderProducts();
-        renderAllergenGuide();
-        renderAdminProducts();
-        renderAdminAllergenTable();
-        renderLandingMenu();
+    async function deleteProduct(id) {
+      const p = products.find(item => item.id === id);
+      if (!p) return;
+      if (!confirm(`Delete ${p.name}?`)) return;
+
+      const { error } = await supabaseClient.from('products').delete().eq('id', id);
+      if (error) {
+        alert("Delete failed: " + error.message);
+        return;
       }
+
+      await fetchProductsFromSupabase();
+      renderBestsellers();
+      renderProducts();
+      renderAllergenGuide();
+      renderAdminProducts();
+      renderAdminAllergenTable();
+      renderLandingMenu();
     }
 
     function resetProductForm() {
@@ -2906,7 +2957,7 @@ async function captureAndMatchFace() {
       const tbody = document.getElementById('adminAllergenTable');
       if(!tbody) return;
       let html = "";
-      products.forEach((p, index) => {
+      products.forEach((p) => {
         html += `
           <tr>
             <td><strong class="text-warning">${p.name}</strong></td>
@@ -2914,17 +2965,18 @@ async function captureAndMatchFace() {
             <td class="text-light-sub">${p.ingredients}</td>
             <td><span class="badge bg-danger">${p.allergens}</span></td>
             <td>
-              <button class="btn btn-sm btn-outline-warning" onclick="openEditAllergenModal(${index})"><i class="fa-solid fa-pen"></i> Edit Info</button>
+              <button type="button" class="btn btn-sm btn-outline-warning" onclick="openEditAllergenModal(${p.id})"><i class="fa-solid fa-pen"></i> Edit Info</button>
             </td>
           </tr>
         `;
       });
-      tbody.innerHTML = html;
+      tbody.innerHTML = html || `<tr><td colspan="5" class="text-center text-light-sub py-3">No products found.</td></tr>`;
     }
 
-    function openEditAllergenModal(index) {
-      const p = products[index];
-      document.getElementById('allergenProdIndex').value = index;
+    function openEditAllergenModal(id) {
+      const p = products.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById('allergenProdIndex').value = p.id;
       document.getElementById('allergenProdName').value = p.name;
       document.getElementById('allergenIngredients').value = p.ingredients;
       document.getElementById('allergenWarnings').value = p.allergens;
@@ -2932,17 +2984,29 @@ async function captureAndMatchFace() {
       modal.show();
     }
 
-    function saveAllergenInfo() {
-      const index = parseInt(document.getElementById('allergenProdIndex').value);
-      products[index].ingredients = document.getElementById('allergenIngredients').value;
-      products[index].allergens = document.getElementById('allergenWarnings').value;
+    async function saveAllergenInfo() {
+      const id = Number(document.getElementById('allergenProdIndex').value);
+      const ingredients = document.getElementById('allergenIngredients').value;
+      const allergens = document.getElementById('allergenWarnings').value;
+
+      const { error } = await supabaseClient
+        .from('products')
+        .update({ ingredients, allergens })
+        .eq('id', id);
+
+      if (error) {
+        alert("Failed to update allergen info: " + error.message);
+        return;
+      }
 
       const modalEl = document.getElementById('editAllergenModal');
       const modal = bootstrap.Modal.getInstance(modalEl);
       modal.hide();
 
+      await fetchProductsFromSupabase();
       renderAllergenGuide();
       renderAdminAllergenTable();
+      renderLandingMenu();
       alert("Allergen Info Updated!");
     }
 
