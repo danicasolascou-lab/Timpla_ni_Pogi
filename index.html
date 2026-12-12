@@ -1273,7 +1273,7 @@
             <div class="text-center mb-3">
               <h4 class="fw-bold mb-0">TIMPLA NI POGI</h4>
               <small>Kapeng May Bitaw</small><br>
-              <small>JP Laurel Branch, Lipa City</small>
+              <small>Lalayat SanJose Batangas</small>
               <hr style="border-top: 1px dashed #000;">
             </div>
             <div class="small mb-2" id="receiptMeta"></div>
@@ -2553,70 +2553,75 @@ async function submitOnlineOrder() {
 }
 
     function renderCustomerOrderTracker() {
-      if (!currentUser) return;
-      const trackerContainer = document.getElementById('customerOrderTracker');
-      const userOrders = orders.filter(o => o.username === currentUser.username);
+  if (!currentUser) return;
+  const trackerContainer = document.getElementById('customerOrderTracker');
+  if (!trackerContainer) return;
 
-      if (userOrders.length === 0) {
-        trackerContainer.innerHTML = `<small class="text-light-sub">No active orders found.</small>`;
-        return;
-      }
+  const userOrders = orders
+    .filter(o => o.username === currentUser.username)
+    .sort((a, b) => Number(b.id) - Number(a.id));
 
-      let html = "";
-      userOrders.forEach(o => {
-        let statusBadgeClass = "bg-warning text-dark";
-        if (o.status === "Order Approved - On The Way") statusBadgeClass = "bg-info text-dark";
-        if (o.status === "Delivered") statusBadgeClass = "bg-success text-white";
-        if (o.status === "Declined") statusBadgeClass = "bg-danger text-white";
+  if (userOrders.length === 0) {
+    trackerContainer.innerHTML = `<small class="text-light-sub">No active orders found.</small>`;
+    return;
+  }
 
-        let receiptBtn = "";
-        if (o.status === "Order Approved - On The Way" || o.status === "Delivered") {
-          receiptBtn = `<button class="btn btn-sm btn-outline-warning py-0 px-2 mt-1" onclick="openReceiptModal('${o.id}')"><i class="fa-solid fa-receipt me-1"></i> View Receipt</button>`;
-        } else {
-          receiptBtn = `<small class="text-light-sub fst-italic d-block mt-1" style="font-size: 0.7rem;">Receipt available upon admin approval</small>`;
-        }
+  let html = "";
+  userOrders.forEach(o => {
+    let statusBadgeClass = "bg-warning text-dark";
+    if (o.status === "Order Approved - On The Way") statusBadgeClass = "bg-info text-dark";
+    if (o.status === "Delivered") statusBadgeClass = "bg-success text-white";
+    if (o.status === "Declined") statusBadgeClass = "bg-danger text-white";
 
-        html += `
-          <div class="bg-dark p-2 rounded border border-secondary small text-start">
-            <div class="d-flex justify-content-between align-items-center">
-              <strong class="text-warning">#${o.id}</strong>
-              <span class="badge ${statusBadgeClass} fw-bold" style="font-size: 0.7rem;">${o.status}</span>
-            </div>
-            <div class="text-light-sub mt-1">Items: ${o.items}</div>
-            <div class="d-flex justify-content-between align-items-center mt-1">
-              <span class="text-warning fw-bold">${o.total} (${o.paymentMethod})</span>
-              ${receiptBtn}
-            </div>
-          </div>
-        `;
-      });
-      trackerContainer.innerHTML = html;
+    let receiptBtn = "";
+    if (o.status === "Order Approved - On The Way" || o.status === "Delivered") {
+      receiptBtn = `<button type="button" class="btn btn-sm btn-warning fw-bold py-1 px-2 mt-1" onclick="openReceiptModal('${o.id}')"><i class="fa-solid fa-receipt me-1"></i> View Receipt</button>`;
+    } else if (o.status === "Declined") {
+      receiptBtn = `<small class="text-danger fst-italic d-block mt-1" style="font-size: 0.7rem;">Order was declined by admin</small>`;
+    } else {
+      receiptBtn = `<small class="text-light-sub fst-italic d-block mt-1" style="font-size: 0.7rem;">Waiting for admin approval...</small>`;
     }
 
-    async function openReceiptModal(orderId) {
-      const o = orders.find(ord => ord.id === orderId);
-      if (!o) return;
+    html += `
+      <div class="bg-dark p-2 rounded border border-secondary small text-start">
+        <div class="d-flex justify-content-between align-items-center">
+          <strong class="text-warning">#${o.id}</strong>
+          <span class="badge ${statusBadgeClass} fw-bold" style="font-size: 0.7rem;">${o.status}</span>
+        </div>
+        <div class="text-light-sub mt-1">Items: ${o.items}</div>
+        <div class="d-flex justify-content-between align-items-center mt-1">
+          <span class="text-warning fw-bold">₱${o.total} (${o.paymentMethod})</span>
+          ${receiptBtn}
+        </div>
+      </div>
+    `;
+  });
+  trackerContainer.innerHTML = html;
+}
 
-      currentUser.stamps += 1;
-      currentUser.ordersCount += 1;
-      await supabaseClient.from('users').update({ stamps: currentUser.stamps, ordersCount: currentUser.ordersCount }).eq('username', currentUser.username);
-      renderStampsGrid();
+    function openReceiptModal(orderId) {
+  const o = orders.find(ord => String(ord.id) === String(orderId));
+  if (!o) {
+    alert("Receipt details not found. Please refresh the page.");
+    return;
+  }
 
-      document.getElementById('receiptMeta').innerHTML = `
-        <strong>Order ID:</strong> ${o.id}<br>
-        <strong>Date:</strong> ${o.date}<br>
-        <strong>Customer Name:</strong> ${o.customerName} (+63 ${o.phone})<br>
-        <strong>Address:</strong> ${o.address}<br>
-        <strong>Payment:</strong> ${o.paymentMethod}
-      `;
+  document.getElementById('receiptMeta').innerHTML = `
+    <strong>Order ID:</strong> #${o.id}<br>
+    <strong>Date:</strong> ${o.date}<br>
+    <strong>Customer Name:</strong> ${o.customerName} (+63 ${o.phone})<br>
+    <strong>Address:</strong> ${o.address}<br>
+    <strong>Payment:</strong> ${o.paymentMethod}<br>
+    <strong>Status:</strong> ${o.status}
+  `;
 
-      document.getElementById('receiptItems').innerHTML = `<div class="d-flex justify-content-between"><span>${o.items}</span><span>${o.total}</span></div>`;
-      document.getElementById('receiptTotal').innerText = `${o.total}`;
+  document.getElementById('receiptItems').innerHTML = `<div class="d-flex justify-content-between"><span>${o.items}</span><span>₱${o.total}</span></div>`;
+  document.getElementById('receiptTotal').innerText = `₱${o.total}`;
 
-      const receiptModal = new bootstrap.Modal(document.getElementById('receiptModal'));
-      receiptModal.show();
-    }
-
+  const receiptModalEl = document.getElementById('receiptModal');
+  const receiptModal = bootstrap.Modal.getOrCreateInstance(receiptModalEl);
+  receiptModal.show();
+}
     function renderUserRecords() {
       const tbody = document.getElementById('userRecordsTable');
       if(!tbody) return;
@@ -3069,11 +3074,34 @@ async function submitOnlineOrder() {
     }
 
     async function adminProcessOrder(orderId, action) {
-      const newStatus = action === 'accept' ? "Order Approved - On The Way" : "Declined";
-      await supabaseClient.from('orders').update({ status: newStatus }).eq('id', orderId);
-      fetchSupabaseData();
-      alert(`Order #${orderId} updated!`);
+  const newStatus = action === 'accept' ? "Order Approved - On The Way" : "Declined";
+  const targetOrder = orders.find(ord => String(ord.id) === String(orderId));
+
+  const { error } = await supabaseClient
+    .from('orders')
+    .update({ status: newStatus })
+    .eq('id', Number(orderId));
+
+  if (error) {
+    alert("Error updating order: " + error.message);
+    return;
+  }
+
+  if (action === 'accept' && targetOrder) {
+    const cust = registeredUsers.find(u => u.username === targetOrder.username);
+    if (cust) {
+      const updatedStamps = Number(cust.stamps || 0) + 1;
+      const updatedOrdersCount = Number(cust.ordersCount || 0) + 1;
+      await supabaseClient
+        .from('users')
+        .update({ stamps: updatedStamps, ordersCount: updatedOrdersCount })
+        .eq('username', cust.username);
     }
+  }
+
+  await fetchSupabaseData();
+  alert(`Order #${orderId} updated!`);
+}
 
     async function markAsDelivered(orderId) {
       await supabaseClient.from('orders').update({ status: "Delivered" }).eq('id', orderId);
@@ -3084,6 +3112,17 @@ async function submitOnlineOrder() {
     function restartSales() {
       alert("Sales are tracked automatically via completed orders in Supabase!");
     }  
+
+    document.addEventListener("DOMContentLoaded", () => {
+  const cartModalEl = document.getElementById('cartModal');
+  if (cartModalEl) {
+    cartModalEl.addEventListener('show.bs.modal', () => {
+      if (typeof updateCartUI === "function") updateCartUI();
+      if (typeof renderCustomerOrderTracker === "function") renderCustomerOrderTracker();
+    });
+  }
+});
+
   </script>
 </body>
 </html>
